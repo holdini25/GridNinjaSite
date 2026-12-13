@@ -84,7 +84,7 @@
 /* Reflow the comparison before an enlarged label has to break mid-word. */
 @container (width < 17rem) {
   .gn-case-reading dl { display: flex; flex-direction: column; gap: 12px; }
-  .gn-case-reading dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+  .gn-case-reading dl > div { display: block; }
   .gn-case-reading dd { margin: 0; }
 }
 @media (scripting: none) { .gn-case-controls { display: none; } }

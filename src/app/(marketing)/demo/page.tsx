@@ -32,7 +32,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <div className="max-w-3xl">
         <p className="gn-eyebrow">Proof before autonomy</p>
         <h1 className="mt-3 text-balance text-[1.85rem] leading-tight font-medium tracking-tight sm:text-4xl">Inspect a capacity decision.</h1>
-        <p className="mt-3 text-base leading-6 text-muted-foreground">Explore a synthetic capacity request, compare it with the modeled result, and see the question the decision owner still needs to resolve.</p>
+        <p className="mt-3 text-base leading-6 text-muted-foreground">Compare a synthetic request with the modeled limit and see what still needs review.</p>
       </div>
       {selection.status === "ready" && <CompareScenariosLink />}
     </SectionShell>

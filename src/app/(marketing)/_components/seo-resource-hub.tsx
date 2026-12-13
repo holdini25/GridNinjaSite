@@ -43,7 +43,7 @@ export function SeoResourceHub({
             </h1>
           </div>
           <div className={evidence ? "" : "mt-6"}>
-            <p className="max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{answer}</p>
+            <p className="max-w-3xl text-lg leading-8 text-muted-foreground">{answer}</p>
             {evidence && <div className="gn-evidence-sample-action mt-5">
               <Button asChild size="lg" variant="outline">
                 <Link prefetch={false} href={sampleBriefHref()}>See a sample decision brief</Link>
