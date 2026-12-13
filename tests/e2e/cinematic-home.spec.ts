@@ -39,10 +39,22 @@ test("native animation presents frames, pauses, and resumes without changing the
   await expect(player).toHaveAttribute("data-state", "playing", { timeout: 20_000 })
   await expect(player).toHaveAttribute("data-frame-ready", "true")
   await expect(player).toHaveAttribute("data-frame-evidence", "presented-frame")
+  const lights = player.locator(".gn-studio-activity")
+  if (selectedCinematicReleaseId() === "cinematic-v2") {
+    await expect(lights).toHaveCount(2)
+    await expect.poll(() => lights.evaluateAll(groups => groups.filter(group => {
+      const style = getComputedStyle(group.querySelector("circle")!)
+      return group.getBoundingClientRect().width > 0 && style.visibility === "visible" && style.animationPlayState === "running"
+    }).length)).toBe(1)
+  }
   const decision = await page.locator(".gn-home-decision").textContent()
   await expect.poll(() => video.evaluate(element => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(.2)
   await player.getByRole("button", { name: "Pause facility animation" }).click()
   await expect(player).toHaveAttribute("data-state", "paused")
+  for (const group of await lights.all()) {
+    await expect(group).toHaveCSS("visibility", "hidden")
+    await expect(group.locator("circle").first()).toHaveCSS("animation-play-state", "paused")
+  }
   await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }))
   await page.screenshot({ path: testInfo.outputPath("homepage-paused.png"), fullPage: false })
   if (isMobile) {

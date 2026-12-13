@@ -163,3 +163,35 @@ test("the two buyer illustrations load as their cards approach, with space reser
   }
   expect(requests).toHaveLength(2)
 })
+
+test("the iPhone opening keeps every decision clear of Safari's expanded bars", async ({ page }) => {
+  // The 390 × 844 iPhone capture reserves 47 px for status and 85 px at
+  // the bottom. Use the unobstructed region, without hiding browser chrome.
+  await page.setViewportSize({ width: 390, height: 712 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await page.evaluate(() => document.fonts.ready)
+  const request = page.getByRole("combobox", { name: "Request" })
+  for (const scenario of ["b", "c", "a", "d"]) {
+    if (scenario === "c") await page.getByRole("radio", { name: "6.5 MW" }).check()
+    if (scenario === "a") await request.selectOption("a")
+    if (scenario === "d") await page.getByRole("radio", { name: "Missing" }).check()
+    await expect(page.locator(".gn-home-decision")).toHaveAttribute("data-scenario", scenario)
+    const layout = await page.evaluate(() => {
+      const controls = Array.from(document.querySelectorAll(".gn-home-actions a, .gn-case-controls :is(select,input)"))
+      return {
+        scroll: window.scrollY,
+        width: window.innerWidth,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        targets: controls.map(el => el.getBoundingClientRect().height),
+        bottom: document.querySelector(".gn-case-answer")!.getBoundingClientRect().bottom,
+      }
+    })
+    expect(layout.scroll).toBe(0)
+    expect(layout.width).toBe(390)
+    expect(layout.overflow).toBe(0)
+    expect(layout.targets).toHaveLength(5)
+    expect(Math.min(...layout.targets)).toBeGreaterThanOrEqual(44)
+    expect(layout.bottom, scenario).toBeLessThanOrEqual(712)
+  }
+})

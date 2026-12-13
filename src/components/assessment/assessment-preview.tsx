@@ -39,7 +39,7 @@ export function AssessmentPreview({ selection, record, release, topic, target, h
   return <div className="scroll-mt-28 space-y-6" id="decision-brief" tabIndex={-1} data-testid="assessment-explorer">
 
     <div className={release ? "grid items-start gap-6 xl:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]" : undefined}>
-      <div><AssessmentSummary record={record} compact showLinks={false} /><AssessmentResultActions record={record} perspective={selection.perspective} topic={topic} /><details data-assessment-controls open={selection.perspective === "engineering"} className="mt-4 rounded-xl border border-border bg-surface p-4"><summary className="min-h-11 cursor-pointer content-center font-medium">Change scenario or perspective</summary>
+      <div><AssessmentSummary record={record} compact showLinks={false} /><AssessmentResultActions record={record} perspective={selection.perspective} topic={topic} /><details data-assessment-controls open={selection.perspective === "engineering"} className="mt-4 rounded-xl border border-border bg-surface p-4"><summary id="scenario-controls" className="min-h-11 scroll-mt-28 cursor-pointer content-center font-medium">Change scenario or perspective</summary>
     <form action="/demo#decision-brief" method="get" data-assessment-preview-form className="mt-4">
       <input type="hidden" name="version" value={selection.version} />
       {topic && <input type="hidden" name="topic" value={topic} />}

@@ -31,22 +31,25 @@ export function SeoResourceHub({
 }: ResourceHubProps) {
   const published = resources.filter(resource => isPublicationPromotable(resource.publicationStatus))
   const pending = resources.filter(resource => !isPublicationPromotable(resource.publicationStatus))
+  const evidence = path === "/evidence"
   return (
     <div className="space-y-16 pb-20 sm:space-y-20 sm:pb-24">
-      <header className="border-b border-border/70 py-10 sm:py-14">
-        <SectionShell deferRendering={path !== "/evidence"}>
-          <p className="gn-eyebrow">{eyebrow}</p>
-          <h1 className="mt-5 max-w-[15ch] text-balance text-[2.25rem] leading-[0.98] font-medium tracking-tight text-foreground sm:text-[3rem] lg:text-[3.5rem]">
-            {title}
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-9 text-muted-foreground">
-            {answer}
-          </p>
-          {path === "/evidence" && <div className="gn-evidence-sample-action mt-6">
-            <Button asChild size="lg" variant="outline">
-              <Link prefetch={false} href={sampleBriefHref()}>See a sample decision brief</Link>
-            </Button>
-          </div>}
+      <header className={evidence ? "pt-8 sm:pt-12" : "border-b border-border/70 py-10 sm:py-14"}>
+        <SectionShell deferRendering={!evidence} containerClassName={evidence ? "grid grid-cols-1 items-end gap-x-12 gap-y-5 lg:grid-cols-2" : undefined}>
+          <div>
+            <p className="gn-eyebrow">{eyebrow}</p>
+            <h1 className="mt-5 max-w-[15ch] text-balance text-[2.25rem] leading-[1.06] font-medium tracking-tight text-foreground sm:text-[3rem] lg:text-[3.5rem]">
+              {title}
+            </h1>
+          </div>
+          <div className={evidence ? "" : "mt-6"}>
+            <p className="max-w-3xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">{answer}</p>
+            {evidence && <div className="gn-evidence-sample-action mt-5">
+              <Button asChild size="lg" variant="outline">
+                <Link prefetch={false} href={sampleBriefHref()}>See a sample decision brief</Link>
+              </Button>
+            </div>}
+          </div>
         </SectionShell>
       </header>
 

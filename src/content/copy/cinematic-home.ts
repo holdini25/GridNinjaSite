@@ -1,8 +1,8 @@
 /** Current offer copy; the facility is an illustration, never assessment evidence. */
 export const cinematicHome = {
-  eyebrow: "Capacity decisions · Proof before autonomy",
+  eyebrow: "AI data centers · Proof before autonomy",
   headline: "Can you commit another",
-  body: "Check an AI workload or tenant request against power, cooling and reserve limits. GridNinja delivers a paid, bounded assessment using authorized historical inputs.",
+  body: "Our paid, bounded assessment checks power, cooling and reserve limits using authorized historical inputs.",
   trust: "No live connection or equipment control.",
   purpose: "Data centers share infrastructure with the communities around them. We want growing data centers to be better neighbors and responsible stewards of that shared infrastructure. Our work starts with one capacity commitment: review it against the stated power, cooling and reserve conditions, and make evidence gaps visible.",
   mechanism: [

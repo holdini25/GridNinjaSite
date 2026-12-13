@@ -14,7 +14,7 @@ export function AssessmentSummary({ record, compact = false, showLinks = true }:
     <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8em),1fr))] gap-4"><div className="flex flex-col justify-between"><dt className="text-sm leading-5 text-muted-foreground">Requested increment</dt><dd className="mt-1 text-2xl font-medium tabular-nums">{view.requested}</dd></div><div className="flex flex-col justify-between"><dt className="text-sm leading-5 text-muted-foreground">Modeled eligible increment</dt><dd className="mt-1 text-2xl font-medium tabular-nums">{view.modeled}</dd></div></dl>
     <div className="mt-4">
       <CapacityScale gauge={view.gauge} />
-      <p className="mt-1 text-sm text-muted-foreground">{view.deltaLabel} · {view.delta}{view.shortfall && ` · ${view.shortfall} short of the ${view.minimumViable} minimum`}</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{view.deltaLabel} · <strong className="font-semibold text-foreground tabular-nums">{view.delta}</strong>{view.shortfall && ` · ${view.shortfall} short of the ${view.minimumViable} minimum`}</p>
     </div>
     <p className="mt-3 text-sm leading-5 text-muted-foreground">Additional to the {view.reference} reference. {view.interval}.</p>
     <div className="mt-4 border-l-2 border-primary pl-3" data-decision-question><h3 className="text-base font-medium">Decision still to make</h3><p className="mt-1 text-base leading-6 text-muted-foreground">{record.commercial.question}</p></div>

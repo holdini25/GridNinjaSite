@@ -1,4 +1,4 @@
-.gn-scale { position: relative; color: var(--gn-heading); font-variant-numeric: tabular-nums; }
+.gn-scale { position: relative; container-type: inline-size; color: var(--gn-heading); font-variant-numeric: tabular-nums; }
 .gn-scale-track { display: flex; height: 16px; background: #42474a; mask: linear-gradient(to right,#000 0 calc(100% - 1.5px),transparent 0) 0 0 / calc(100% / 70) 100% repeat-x; }
 .gn-scale-track span { background: currentColor; }
 .gn-scale-track .gn-scale-gap { background: var(--gn-copper,var(--gn-orange)); }
@@ -8,6 +8,14 @@
 .gn-scale-axis { display: flex; margin-top: 5px; justify-content: space-between; color: var(--gn-support); font: .6875rem/1.4 var(--font-mono); }
 .gn-scale-axis span { flex: 1; }
 .gn-scale-axis span:last-child { flex: none; width: 0; display: flex; justify-content: flex-end; white-space: nowrap; }
+/* Keep every interval and its exact position. Thin only the printed labels
+   when enlarged type would run into the right-hand unit. */
+@container (max-width: 18rem) {
+  .gn-scale-axis span:nth-child(7) { visibility: hidden; }
+}
+@container (max-width: 12rem) {
+  .gn-scale-axis span:nth-child(even):not(:last-child) { visibility: hidden; }
+}
 @media (max-width: 639px) { .gn-scale-track { mask-size: calc(100% / 70) 100%; mask-image: linear-gradient(to right,black 0 calc(100% - 1px),transparent 0); } }
 @media (forced-colors: active) {
   .gn-scale-track { forced-color-adjust: none; background: GrayText; color: CanvasText; }

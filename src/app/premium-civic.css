@@ -38,6 +38,12 @@
 }
 @media (max-width: 639px) {
   :root { --gn-page-inset: 20px; --gn-section-space: 56px; }
+  /* Long source identifiers, publication titles and action labels must still
+     fit their columns at 200% text size. Keep normal word boundaries first. */
+  main { overflow-wrap: anywhere; }
+  main :is(a, button, summary, select, input, textarea) { scroll-margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+  main [data-slot="button"] { max-width: 100%; padding-inline: min(4vw, 1rem); }
+  main select { text-overflow: ellipsis; }
   .gn-premium-hero h1 { font-size: 2.25rem; line-height: 1.08; }
   .gn-premium-hero [data-hero-body] { font-size: 1rem; }
   .gn-hero-actions > [data-slot="button"] { width: 100%; min-height: 48px; }

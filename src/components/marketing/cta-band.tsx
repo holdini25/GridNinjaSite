@@ -26,10 +26,10 @@ export function CtaBand({
   analyticsSource?: LeadSource
 }) {
   return (
-    <div className="gn-panel px-6 py-7 sm:px-8 sm:py-8 lg:flex lg:items-end lg:justify-between lg:gap-10">
+    <div className="gn-panel px-[min(5vw,1.5rem)] py-7 sm:px-8 sm:py-8 lg:flex lg:items-end lg:justify-between lg:gap-10">
       <div className="min-w-0 max-w-2xl [overflow-wrap:anywhere]">
         <p className="gn-eyebrow">{eyebrow}</p>
-        <h2 className="mt-4 text-balance text-[2.05rem] leading-[1.08] font-medium text-foreground sm:text-[2.45rem] sm:leading-[1.06] lg:text-[2.65rem]">
+        <h2 className="mt-4 text-balance text-[min(2.05rem,calc(1.35rem+3.5vw))] leading-[1.1] font-medium text-foreground sm:text-[2.45rem] sm:leading-[1.06] lg:text-[2.65rem]">
           {headline}
         </h2>
         <p className="mt-4 max-w-xl text-[1.02rem] leading-8 text-muted-foreground sm:text-lg sm:leading-9">

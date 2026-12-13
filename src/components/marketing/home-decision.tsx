@@ -1,6 +1,7 @@
 "use client"
 
 import { CapacityScale } from "@/components/assessment/capacity-scale"
+import { NativeSelectControl } from "@/components/forms/native-select-control"
 import { useHomeSelection } from "./home-selection"
 
 const cases = {
@@ -15,9 +16,9 @@ function ExampleControls() {
   return <>
     <div className="gn-case-controls">
       <label>Request
-        <select value={group} onChange={event => select(choices[event.target.value === "a" ? "a" : "b"])}>
+        <NativeSelectControl value={group} onChange={event => select(choices[event.target.value === "a" ? "a" : "b"])}>
           {(["b", "a"] as const).map(id => <option key={id} value={id}>{examples[id].requestMW} MW</option>)}
-        </select>
+        </NativeSelectControl>
       </label>
       <fieldset>
         <legend className="sr-only">{options.label}</legend>

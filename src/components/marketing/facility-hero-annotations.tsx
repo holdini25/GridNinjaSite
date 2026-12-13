@@ -1,12 +1,13 @@
-import { FacilityHeroActivity } from "./facility-hero-activity"
+import { FacilityHeroActivity, StudioRackActivity } from "./facility-hero-activity"
 
 /** Derived from the fixed camera's equipment anchors in the render report.
- * In v2 the actual emissive lamps pulse in the video, including reflections.
+ * The small status lights share the video projection and baked reflections.
  * The phone crop adds 100 view-box units above and below the same projection. */
 function StudioAnnotations({ mobile = false }: { mobile?: boolean }) {
   return <svg className={`gn-home-annotations gn-home-annotations--${mobile ? "mobile" : "desktop"}`}
     viewBox={mobile ? "0 0 1600 1200" : "0 0 1600 1000"} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <g transform={mobile ? "translate(0 100)" : undefined}>
+      <StudioRackActivity mobile={mobile} />
       <g className="gn-home-annotation-lines">
         <path d="M347.787 301.41V142H112" /><circle cx="347.787" cy="301.41" r="5" />
         <path d="M1170.341 225.392V142H1488" /><circle cx="1170.341" cy="225.392" r="5" />

@@ -7,7 +7,7 @@
 .gn-case-controls { font-size: .875rem; gap: 12px 28px; }
 .gn-case-controls > label, .gn-case-controls fieldset { gap: 10px; }
 .gn-case-controls select, .gn-case-choice { border: 1px solid var(--gn-control-edge); background: var(--gn-canvas); border-radius: 6px; color: var(--gn-heading); }
-.gn-case-controls select { min-height: 46px; padding-inline: 12px; cursor: pointer; }
+.gn-case-controls select { min-height: 46px; padding-inline: 12px 34px; cursor: pointer; }
 .gn-case-choice label { display: grid; position: relative; }
 .gn-case-choice input { position: absolute; inset: 0; height: 100%; width: 100%; opacity: 0; cursor: pointer; }
 .gn-case-choice label span { display: grid; place-items: center; min-height: 44px; border-radius: 5px; padding-inline: 16px; font-weight: 500; color: var(--gn-support); transition: background-color 140ms, color 140ms; }
@@ -55,11 +55,18 @@
   .gn-case-reading dt { font-size: .6875rem; }
 }
 @media (max-width: 819px) {
-  .gn-decision-band { padding-block: 20px; }
-  .gn-case-bar { display: grid; }
-  .gn-case-reading, .gn-case-review > div { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .gn-decision-band { padding-block: 16px 20px; }
+  .gn-case-bar { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .gn-home-decision { margin-top: 16px; }
+  .gn-case-reading, .gn-case-review > div { grid-template-columns: minmax(0,1fr); gap: 14px; }
   .gn-case-controls > label, .gn-case-controls fieldset { align-items: start; flex-direction: column; gap: 4px; }
-  .gn-case-controls { gap: 12px; font-size: .8125rem; }
+  .gn-case-controls { gap: 12px; font-size: .8125rem; max-width: 26rem; }
+  /* Keep the native picker and a full-height touch target on iOS. */
+  .gn-case-controls select { font-size: 1rem; padding-inline-end: max(34px, 2.25rem); }
+  .gn-case-controls fieldset { flex: 1 0 auto; max-width: 100%; }
+  .gn-case-choice { width: 100%; }
+  .gn-case-choice label { flex: 1 0 auto; }
+  .gn-case-reading { container-type: inline-size; }
   .gn-case-reading dd { font-size: clamp(1.25rem,5.85vw,2rem); }
   .gn-case-reading dt { text-transform: none; letter-spacing: 0; font: .8125rem/1.4 var(--font-sans); }
   .gn-case-reading dl { grid-template-rows: auto auto; gap: 0 8px; }
@@ -71,7 +78,14 @@
 @media (max-width: 374px) {
   .gn-case-controls { gap: 8px; }
   .gn-home-decision[data-scenario="d"] dd { font-size: 1.125rem; }
-  .gn-case-choice label span, .gn-case-controls select { padding-inline: 8px; }
+  .gn-case-choice label span { padding-inline: 8px; }
+  .gn-case-controls select { padding-left: 8px; }
+}
+/* Reflow the comparison before an enlarged label has to break mid-word. */
+@container (width < 17rem) {
+  .gn-case-reading dl { display: flex; flex-direction: column; gap: 12px; }
+  .gn-case-reading dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+  .gn-case-reading dd { margin: 0; }
 }
 @media (scripting: none) { .gn-case-controls { display: none; } }
 @media (forced-colors: active) { .gn-case-choice input:checked + span { outline: 2px solid Highlight; outline-offset: -4px; } }

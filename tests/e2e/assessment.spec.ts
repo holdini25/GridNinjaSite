@@ -6,6 +6,45 @@ import { openAssessmentControls } from "../support/facility-viewer"
 const scenarios = ["a", "b", "c", "d"] as const
 const outcomes = { a: "ALLOW", b: "REPAIR", c: "REJECT", d: "NO-PROOF" }
 
+test.describe("engineering quantities without JavaScript", () => {
+  test.use({ javaScriptEnabled: false })
+  test("keeps one semantic table and stacks every value and explanation on phones at 100% and 200% text", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 900 })
+    await page.goto("/demo?scenario=d&perspective=engineering")
+    const table = page.getByTestId("assessment-capacity-table")
+    await expect(table).toHaveCSS("display", "table")
+    await expect(table.locator("caption")).toContainText("20.0 MW")
+    await expect(table.getByRole("row", { name: /Modeled eligible increment/ })).toContainText("Unknown")
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await expect(table.getByRole("columnheader")).toHaveText(["Quantity", "Value", "Meaning"])
+      await expect(table.getByRole("rowheader")).toHaveCount(7)
+      await expect(table.getByRole("cell")).toHaveCount(14)
+      for (const scale of [1, 2]) {
+        const problems = await table.evaluate((node, scale) => {
+          const cells = node.querySelectorAll<HTMLElement>("caption, tbody th, tbody td")
+          for (const cell of cells) cell.style.fontSize = cell.style.lineHeight = ""
+          if (scale === 2) {
+            const sizes = Array.from(cells, cell => parseFloat(getComputedStyle(cell).fontSize))
+            cells.forEach((cell, index) => {
+              cell.style.fontSize = `${sizes[index] * 2}px`
+              cell.style.lineHeight = "1.5"
+            })
+          }
+          let bottom = node.getBoundingClientRect().top
+          return Array.from(cells).filter(cell => {
+            const box = cell.getBoundingClientRect()
+            const clipped = !box.height || box.top < bottom - 1 || box.left < -1 || box.right > innerWidth + 1 || cell.scrollWidth > cell.clientWidth + 1
+            bottom = box.bottom
+            return clipped
+          }).map(cell => cell.textContent)
+        }, scale)
+        expect(problems, `${width}px at ${scale * 100}% text`).toEqual([])
+      }
+    }
+  })
+})
+
 test.describe("capacity assessment", () => {
   test("all ordered transitions keep the explanation, quantities, and exact exports synchronized", async ({ page, request }) => {
     await page.goto("/demo?scenario=b&version=1.0.0&perspective=engineering&interactive=1")
@@ -164,4 +203,21 @@ test.describe("capacity assessment", () => {
       await expect(page.getByTestId("assessment-capacity-table")).toContainText("Unknown")
     } finally { await context.close() }
   })
+})
+
+test("Compare scenarios opens the controls without navigating or discarding the request", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/demo")
+  const compare = page.getByRole("link", { name: "Compare scenarios" })
+  const control = page.locator("#assessment-scenario")
+  await compare.click()
+  await expect(control).toBeFocused()
+  await expect(control).toBeInViewport()
+  await control.selectOption("c")
+  const url = page.url()
+  await page.locator("#scenario-controls").click()
+  await compare.press("Enter")
+  await expect(control).toBeFocused()
+  await expect(control).toHaveValue("c")
+  await expect(page).toHaveURL(url)
 })

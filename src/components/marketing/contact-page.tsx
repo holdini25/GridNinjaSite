@@ -30,7 +30,7 @@ export function ContactPageContent() {
                 <p className="gn-eyebrow">{contactHero.eyebrow}</p>
               </div>
 
-              <h1 className="mt-5 max-w-[14ch] text-balance text-[2.25rem] leading-[1.05] font-medium tracking-tight text-foreground sm:mt-6 sm:text-[3rem] lg:text-[3.125rem]">
+              <h1 className="mt-5 max-w-[14ch] text-balance text-[min(2.25rem,calc(1.5rem+4vw))] leading-[1.08] font-medium tracking-tight text-foreground sm:mt-6 sm:text-[3rem] lg:text-[3.125rem]">
                 {contactHero.headline}
               </h1>
               <p className="mt-3 max-w-xl text-base leading-7 text-pretty text-muted-foreground sm:mt-5">

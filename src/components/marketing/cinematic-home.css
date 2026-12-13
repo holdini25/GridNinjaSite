@@ -59,9 +59,24 @@
 /* Tiny projected rack indicators make activity legible at homepage scale.
    The native player owns their pause/visibility state; no independent timer. */
 .gn-home-activity { visibility: hidden; }
-.cinematic-player[data-frame-ready="true"] .gn-home-activity { visibility: visible; }
 .gn-home-activity-lamp { opacity: .08; animation: gn-rack-activity 4s linear infinite paused; }
-.cinematic-player[data-state="playing"] .gn-home-activity-lamp { animation-play-state: running; }
+.gn-studio-activity circle { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-player[data-frame-ready="true"][data-state="playing"] .gn-home-activity { visibility: visible; }
+  .cinematic-player[data-frame-ready="true"][data-state="playing"] .gn-home-activity-lamp { animation-play-state: running; }
+  .gn-studio-activity circle { animation: gn-studio-pulse ease-in-out infinite paused; }
+  .gn-studio-activity circle:nth-of-type(3n + 1) { animation-name: gn-studio-pair; }
+  .cinematic-player[data-frame-ready="true"][data-state="playing"] .gn-studio-activity circle { animation-play-state: running; }
+}
+@keyframes gn-studio-pulse {
+  0%, 7%, 100% { opacity: 0; }
+  2%, 3.5% { opacity: .96; }
+}
+@keyframes gn-studio-pair {
+  0%, 5%, 8%, 14%, 100% { opacity: 0; }
+  2%, 3% { opacity: 1; }
+  10%, 11% { opacity: .7; }
+}
 .gn-home-activity-halo { fill: #ffad51; opacity: .13; }
 .gn-home-activity-edge { fill: #ffbd70; opacity: .35; }
 .gn-home-activity-core { fill: #ffe0aa; }
@@ -70,8 +85,8 @@
   21%, 25% { opacity: 1; }
   34%, 37% { opacity: .7; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .gn-home .cinematic-player .gn-home-activity { visibility: hidden; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .gn-home-activity { display: none; }
   .gn-home-activity-lamp { animation: none; }
 }
 .gn-home .cinematic-controls { margin-right: 8.5rem; display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; }
@@ -176,7 +191,7 @@ body:has(.gn-home) .gn-site-footer { margin-top: 0; }
   .gn-home-intro, .gn-home-facility { margin-inline: var(--gn-page-inset); }
   .gn-home-buyer-grid, .gn-home-evidence-card, .gn-home-development, .gn-home-scope-grid { grid-template-columns: minmax(0,1fr); gap: 32px; }
   .gn-home-intro { padding-block: 40px 32px; }
-  .gn-home-intro h1 { font-size: clamp(2.25rem,10.6vw,4.25rem); }
+  .gn-home-intro h1 { text-wrap: balance; font-size: clamp(2.25rem,10.6vw,4.25rem); }
   .gn-home .gn-home-lead { max-width: 68ch; }
   .gn-home-mechanism-grid { grid-template-columns: minmax(0,1fr); gap: 28px; }
   .gn-home-mechanism-grid li { grid-template-columns: 48px minmax(0,1fr); }
@@ -194,15 +209,15 @@ body:has(.gn-home) .gn-site-footer { margin-top: 0; }
   .gn-home .cinematic-player + .gn-home-figure-caption { position: static; justify-content: start; padding-inline: 8px; }
 }
 @media (max-width: 639px) {
-  .gn-home-intro { padding-block: 32px 22px; }
-  .gn-home-intro h1 { margin-top: 16px; font-size: clamp(2.125rem,10.95vw,4rem); }
+  .gn-home-intro { padding-block: 22px 16px; }
+  .gn-home-intro h1 { margin-top: 12px; font-size: clamp(2.125rem,10.95vw,4rem); }
   .gn-home .gn-home-eyebrow { font-size: .6875rem; letter-spacing: .065em; }
-  .gn-home .gn-home-lead { margin-top: 16px; }
-  .gn-home-actions { margin-top: 18px; gap: 3px; }
-  .gn-home .gn-home-trust { margin-top: 6px; text-align: center; }
+  .gn-home .gn-home-lead { font-size: 1rem; line-height: 1.45; margin-top: 12px; }
+  .gn-home-actions { margin-top: 14px; gap: 2px; flex-direction: column; align-items: stretch; }
+  .gn-home-actions > a { padding-block: 8px; min-height: 46px; }
+  .gn-home-actions > .gn-home-secondary-button { min-height: 44px; }
+  .gn-home .gn-home-trust { margin-top: 2px; text-align: center; }
   .gn-home .cinematic-stage { aspect-ratio: 4 / 3; }
-  .gn-home .gn-home-lead { font-size: 1rem; }
-  .gn-home-actions { flex-direction: column; align-items: stretch; }
   .gn-home-actions > a, .gn-home-invitation .gn-home-button { width: 100%; }
   .gn-home-buyer-copy { padding: 24px; }
   .gn-home-buyer h3, .gn-home-evidence-copy h3 { font-size: 1.5rem; }
