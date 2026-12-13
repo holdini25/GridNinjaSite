@@ -1,0 +1,21 @@
+/* The Pages Router serves Contact alone. Keep its render-blocking stylesheet
+   independent of the App Router's editorial, viewer and illustration utilities.
+   css:validate checks these paths against the full transitive import graph. */
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "../app/premium-civic.css";
+@import "../app/interface.css";
+
+@source "./";
+@source "../app/(marketing)/layout.tsx";
+@source "../components/analytics";
+@source "../components/brand";
+@source "../components/forms";
+@source "../components/layout";
+@source "../components/marketing/contact-page.tsx";
+@source "../content";
+@source "../lib";
+@source "../schemas";
+@source "../seo";
+@source "../types";
+@source "../../public/header-controls.mjs";

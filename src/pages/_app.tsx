@@ -1,7 +1,7 @@
 import type { AppProps } from "next/app"
 import dynamic from "next/dynamic"
 
-import "@/app/globals.css"
+import "./contact.css"
 
 const VercelObservability = dynamic(
   () => import("@/components/analytics/vercel-observability").then(module => module.VercelObservability),
