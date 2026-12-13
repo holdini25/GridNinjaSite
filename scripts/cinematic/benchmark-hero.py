@@ -109,6 +109,21 @@ def measure(directory, name):
     check(source == identity(base), 'Inputs changed during measurement')
 
 
+def trace_hero_devices(text, device, rt):
+    """Cycles prints a separate OIDN device between tracing and scheduling."""
+    sections = text.split('Path tracing on: ')[1:]
+    check(len(sections) == 4, 'Missing per-render hero device reports')
+    tracing = []
+    denoiser = 'CPU' if device == 'cpu' else 'METAL'
+    for section in sections:
+        tracer, separator, oidn = section.partition('Denoising on: ')
+        check(separator, 'Expected an OIDN device report')
+        rows = re.findall(r'Apple M5 Pro[^\n]*\[(CPU|METAL)', oidn.split('Render Scheduler Summary')[0])
+        check(rows == [denoiser], f'Unexpected OIDN devices: {rows}')
+        tracing.append('Path tracing on: ' + tracer)
+    return trace_devices('\n'.join(tracing), device, rt), denoiser
+
+
 def launch(directory, policy, env):
     command = [BLENDER, '-b', '--factory-startup', '--debug-cycles', '--python-exit-code', '2',
                '--python', str(Path(__file__).resolve()), '--', str(directory), policy]
@@ -134,10 +149,11 @@ def launch(directory, policy, env):
     check([row['kind'] for row in rows] == ['warmup', 'measured', 'measured', 'measured'], 'Missing repetitions')
     readings = telemetry(samples)
     check(device == 'cpu' or readings['maxGPUPercent'] > 0, 'GPU activity not recorded')
+    tracing, denoiser = trace_hero_devices(text, device, rt)
     times = [row['renderSeconds'] for row in rows[1:]]
     return dict(initialSeconds=rows[0]['renderSeconds'], measuredSeconds=times,
                 medianSeconds=statistics.median(times), system=readings,
-                hardwareRayTracing=trace_devices(text, device, rt),
+                hardwareRayTracing=tracing, denoisingDevice=denoiser,
                 equivalent=all(row[key] <= limit for key, limit in LIMITS.items() for row in rows[1:]),
                 logSha256=digest(log), telemetrySha256=digest(samples), reportSha256=digest(directory / f'{policy}.json'))
 

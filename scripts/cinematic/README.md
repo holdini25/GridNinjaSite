@@ -74,6 +74,41 @@ Only profiles within the laboratory's conservative numeric limits on all
 three repetitions can qualify as equivalent. The rack experiment has its
 own camera, scene and policy selection.
 
+The Apple M5 Pro experiment in `build/cinematic/cinematic-v2/policy02/`
+used Blender 5.2.2 LTS, seed 192809 and four configured CPU threads. The
+first column of timings includes initialization. Medians use the three
+subsequent renders. Error columns show the worst measured scene-linear values
+against the original production EXR. All five runs recorded nominal thermal
+state and normal memory pressure. The earlier `policy01/` logs retain a
+parser failure caused by OIDN reporting its own additional device.
+
+| Policy | First, s | Median, s | Median GPU load | RMSE | Maximum difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Metal AUTO | 5.276 | 4.705 | 98% | .000363 | .171875 |
+| Metal ON | 5.292 | 4.694 | 98% | .000367 | .171875 |
+| Metal OFF | 5.506 | 4.507 | 99% | .003362 | 1.234375 |
+| Metal and CPU, AUTO | 10.267 | 7.565 | 93% | .000393 | .171875 |
+| CPU | 75.206 | 72.831 | 7% | .003835 | 1.250000 |
+
+**No policy qualified for a speed-based change.** Every mode exceeded the
+.01 maximum difference, and Metal OFF and CPU also exceeded 1/1024 RMSE.
+Two independent runs from the original source with `--mode production --end 1`
+matched the production frame identity, with the same .171875 maximum difference
+as the reopened desktop scene. Pairwise comparisons within one AUTO process
+exceeded .01 on 253–297 of 1,600,000 pixels, with peaks on the front-left
+metal rail. CPU repeats were identical. Reopening alone cannot account for
+the observed variation. The retained `replay-diagnostics.json` includes all
+pairwise checks. These observations leave the production policy at Metal AUTO.
+
+Production rendered each composition through the separate frame-300
+closure check. Desktop and mobile median render times were 4.528 and
+2.072 seconds, respectively. Peak process RSS was 8.42 GiB. A deliberate
+checkpoint released the GPU for the inspection lab after 315 completed frames.
+The supervisor logged a terminated child. The resumed run checked all 315
+receipts before rendering the remaining 287 frames. The two independent
+256-sample references measured foreground mean absolute 8-bit differences
+of 1.219 desktop and 1.679 mobile against the animation's first frames.
+
 ### Decoder and compositor experiments
 
 Use `--trial desktop` or `--trial mobile` with the encoder to get a private
@@ -110,6 +145,15 @@ the last frame 58.7 ms before seeking. The corresponding buffered run sought
 The gate used the entire observed interval in each case. These local
 software-rendered observations ran alongside private Cycles production.
 They are diagnostics, separate from final-device verification.
+
+The selected manifest SHA-256 is
+`c5c90bc3b0c798a4dbb13d4908ecfae2a9a21c19eca7904d58acbd8d13c83f12`.
+Desktop and phone movies are 910,379 and 414,780 bytes. Their posters are
+95,462 and 45,082 bytes. SSIM was .996383 desktop and .996423 phone over
+300 frames each. All 17 camera-visible pulsed indicators retained a
+measurable brightness change in each encoded loop. The separate frame-300
+closure checks passed at mean absolute differences of .0184 and .0195 in
+8-bit foreground values.
 
 The studio player uses the native loop and a single video. Only inside the
 last 400 ms can a `timeupdate` arm a bounded sequence of frame callbacks.
