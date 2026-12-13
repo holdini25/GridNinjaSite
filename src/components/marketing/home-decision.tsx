@@ -77,7 +77,7 @@ export function HomeDecision() {
         <p className="gn-case-limit">Economics unestimated. Accepted and delivered capacity: not applicable. No site action is authorized.</p>
       </article>
       <details className="gn-case-review">
-        <summary>Review the evidence <span aria-hidden="true">+</span></summary>
+        <summary>Review the evidence <span aria-hidden="true" /></summary>
         <div>
           <section><h3>{item.title}</h3><p>{item.conclusion}</p><p>{item.reason}</p></section>
           <section><h3>Decision still to make</h3><p>{item.question}</p>
@@ -89,9 +89,9 @@ export function HomeDecision() {
           </section>
         </div>
       </details>
-      <p className={notice ? "gn-case-error" : "sr-only"} role="status" aria-atomic="true">
+      <output className={notice ? "gn-case-error" : "sr-only"} aria-atomic="true">
         {notice || `${item.id}. ${item.requested} requested. Modeled eligible ${item.modeled}. ${item.deltaLabel} ${item.delta}. ${item.screeningOutcome}. ${result}`}
-      </p>
+      </output>
     </div>
   </section>
 }

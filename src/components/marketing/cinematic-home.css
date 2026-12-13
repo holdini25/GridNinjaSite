@@ -26,8 +26,8 @@
 .gn-home-hero { --gn-copper: #ff8a30; --gn-orange: var(--gn-copper); overflow: clip; background: linear-gradient(180deg,var(--gn-media-matte) 90%,var(--gn-canvas)); }
 .gn-home-hero-grid { --edge: max(var(--gn-page-inset), (100% - 1280px) / 2); display: grid; grid-template-columns: var(--edge) minmax(0,.97fr) 32px minmax(0,1.03fr) var(--edge); align-items: center; reading-flow: grid-rows; }
 .gn-home-intro { grid-column: 2; grid-row: 1; min-width: 0; padding-block: clamp(40px,3.4vw,56px); }
-.gn-home-intro h1 { margin-top: 22px; max-width: 16ch; font-size: clamp(2.5rem,5.25vw,4.875rem); line-height: 1.015; letter-spacing: -.057em; }
-.gn-home-intro h1 span { color: var(--gn-copper); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gn-home-intro h1 { text-wrap: wrap; margin-top: 22px; max-width: 16ch; font-size: clamp(2.5rem,5.25vw,4.875rem); line-height: 1.015; letter-spacing: -.057em; }
+.gn-home-intro h1 span { color: var(--gn-copper); display: inline-block; max-width: 100%; font-variant-numeric: tabular-nums; }
 .gn-home .gn-home-lead { max-width: 52ch; margin-top: 22px; font-size: clamp(1rem,1.25vw,1.125rem); line-height: 1.55; }
 .gn-home-actions { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 26px; }
 .gn-home .gn-home-trust { margin-top: 14px; color: var(--gn-support); font-size: .8125rem; line-height: 1.5; }

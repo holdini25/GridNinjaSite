@@ -59,3 +59,35 @@ test("the initial screen and all four brief destinations work without JavaScript
     await page.close()
   }
 })
+
+test("the complete modeled result fits the laptop opening and remains readable with enlarged text", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await expect(page.locator(".gn-case-answer")).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId("capacity-scale")).toBeInViewport({ ratio: 1 })
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.addStyleTag({ content: "html { font-size: 200% !important }" })
+  await page.getByRole("combobox", { name: "Request" }).selectOption("a")
+  await page.getByRole("radio", { name: "Missing" }).check()
+  await checkCase(page, "d", 5, "NO-PROOF")
+  await page.locator(".gn-case-review summary").click()
+  const outside = await page.locator(".gn-home-hero :is(h1, h2, h3, p, dt, dd, select, summary, a, label)").evaluateAll(elements =>
+    elements.filter(node => {
+      const rect = node.getBoundingClientRect()
+      return rect.left < -1 || rect.right > innerWidth + 1 || node.scrollWidth > node.clientWidth + 1
+    }).map(node => node.textContent))
+  expect(outside).toEqual([])
+})
+
+test("a refused history change leaves the published selection and links intact", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("radio", { name: "6.5 MW" }).check()
+  await page.evaluate(() => {
+    window.history.pushState = () => { throw new DOMException("History unavailable", "SecurityError") }
+  })
+  await page.getByRole("radio", { name: "Unspecified" }).click()
+  await expect(page.getByRole("radio", { name: "6.5 MW" })).toBeChecked()
+  await expect(page.locator("#decision-brief").getByRole("status")).toContainText("could not be changed")
+  await expect(page.locator(".gn-case-basis a")).toHaveAttribute("href", "/evidence/assessments/demo-01-c/v1.0.0")
+})
