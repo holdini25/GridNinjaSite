@@ -213,6 +213,23 @@ window.runMaterialFixtures = async () => {
   maximumReviewed.binding.routes[127] = .45; maximumReviewed.binding.routeFrom[127] = 0; maximumReviewed.binding.routeTo[127] = 1; maximumReviewed.binding.equipment[95] = .7
   swap(maximumReviewed.mesh); const maximumReviewedPixels = capture("reviewed-edge-maximum-packed-identity-capacity")
   check(checks, "Projection-correct emphasis compiles with the full96equipment/128route contract", mean(maximumReviewedPixels)[0] > 20 && gl.getError() === gl.NO_ERROR && maximumReviewed.binding.uniformVectors === maximumV6.binding.uniformVectors + 2, { uniformVectors: maximumReviewed.binding.uniformVectors, maximumFragmentVectors: renderer.capabilities.maxFragmentUniforms, key: maximumReviewed.material.customProgramCacheKey() })
+  // Known left/centre/right samples isolate UNORM decoding, masking and
+  // direction mixing in the real production program on this browser.
+  const plug = plane(own(new THREE.MeshStandardMaterial({ color: "#464646", roughness: 1 })))
+  const field = new THREE.Uint8BufferAttribute(new Uint8Array([0, 128, 255, 255, 0, 128, 255, 255, 0, 128, 255, 255, 0, 128, 255, 255]), 4, true)
+  plug.geometry.setAttribute("_gn_inspect", field)
+  const rack = { specimen: { kind: "rack", parts: [{}], rackMotion: { version: 1, serviceDetail: {} } } }
+  const profile = { ...surfaceProfile, pipeline: "pbr-semantic-inspection-v1", inspectionLight: { version: 1, attribute: "_GN_INSPECT", normalization: 4, gain: 1, maxDirectionalMix: .18 } }
+  const cue = bindEngineeringMaterials(plug, rack, engineering, profile).inspection
+  swap(plug)
+  const unlit = read()
+  const brightness = part => { cue.sample(true, part, 1); return mean(read())[0] }
+  const left = brightness("GN_RACK_FRAME"), center = brightness(), right = brightness("GN_RACK_POWER")
+  check(checks, "Inspection light mixes linear irradiance in one draw", left < center && center < right && left > mean(unlit)[0] && renderer.info.render.calls === 1, { left, center, right, draws: renderer.info.render.calls })
+  for (let i = 0; i < field.count; i++) field.setW(i, 0)
+  field.needsUpdate = true
+  const blocked = read()
+  check(checks, "Inspection light cannot affect unmasked geometry", delta(unlit, blocked) === 0, { difference: delta(unlit, blocked) })
   check(checks, "WebGL remains error free after material reuse", gl.getError() === gl.NO_ERROR, { programs: renderer.info.programs.length })
   return {
     checks, captures: [...captures.keys()], renderer: extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),

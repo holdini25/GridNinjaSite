@@ -15,7 +15,7 @@ import { surfaceHitVisible } from "@/lib/facility/surface-coverage"
 import { cappedDpr, createFrameScheduler, createQualityHistory, createQualityPolicy, equipmentMotionAllowed, missedFrameSlotRatio, resetFrameMeasurementWindow, type FramePolicySample, type ScheduledFrame } from "@/lib/facility/frame-policy"
 import { createTopologyIndex } from "@/lib/facility/topology-runtime"
 import { applyCameraFrame, applySpecimenPose, compatibleCameraFrames, copyCameraFrame, createCameraForFrame, isPerspectiveFrame, inspectionCamera, inspectionHit, interpolateCamera, isObjectVisible, refitCameraFrame, updateLedAnchors, type CameraFrame, type FacilityRuntimeCamera } from "@/lib/facility/inspection-camera"
-import { rackServiceCommandError } from "@/lib/facility/rack-service-view"
+import { isRackServiceDetail, rackServiceCommandError } from "@/lib/facility/rack-service-view"
 import { cancelGesture, canvasNdc, pointerDown, pointerMove, pointerUp, type Gesture } from "@/lib/facility/gesture"
 import { createRackMotion, rackTarget } from "@/lib/facility/rack-motion"
 import { createStationaryProbe } from "@/lib/facility/stationary-probe"
@@ -108,6 +108,8 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     if (state.deadlineTimer) clearTimeout(state.deadlineTimer)
     state.deadlineTimer = null
     state.view = view; state.assetError = null
+    // Wait for a real presented detail frame before lighting the fixed plug.
+    if (state.model.engineering?.inspection && isRackServiceDetail(view)) scheduler.current?.request()
     latest.current.onMetadata?.(state.model.metadata)
     latest.current.onAssetState?.({ phase: "ready", view })
   }
@@ -224,8 +226,14 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     const controller = new AbortController()
     const lost = (event: Event) => {
       event.preventDefault()
+      // A retry mounts a fresh session. Stop this scheduler immediately so
+      // no in-flight callback can restore lighting before React unmounts it.
+      if (state.disposed) return
+      state.disposed = true
+      state.model?.engineering?.inspection?.clear()
       offlineCapture.current?.cancel("offline_capture_context_lost")
-      if (props.release.profile.ecosystem) { controller.abort(); state.pending?.abort() }
+      controller.abort(); state.pending?.abort()
+      scheduler.current?.dispose(); scheduler.current = null
       latest.current.onFailure("The graphics connection was interrupted. You can retry.")
     }
     gl.domElement.addEventListener("webglcontextlost", lost)
@@ -265,6 +273,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     }).catch(() => { if (!state.disposed && !controller.signal.aborted) latest.current.onFailure("The interactive model could not load. You can retry.") })
     return () => {
       state.disposed = true; controller.abort(); state.pending?.abort()
+      state.model?.engineering?.inspection?.clear()
       offlineCapture.current?.dispose(); offlineProfile.current = null
       if (state.deadlineTimer) clearTimeout(state.deadlineTimer)
       scheduler.current?.dispose(); scheduler.current = null
@@ -295,7 +304,8 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
         view: state.view, selected: current.selected, target: current.target ?? null, preview: current.preview, previewTarget: current.previewTarget ?? null,
         disposed: state.disposed, visible: current.visible && document.visibilityState !== "hidden",
         ready: !!state.model && state.initialPresented && !state.assetError,
-        settled: !state.swap && !state.transition && !state.rackReady && !state.rackMotion?.moving && offlineCaptureIdentity(state.view) === offlineCaptureIdentity(state.desired) && state.activeSeconds >= state.interactionUntil,
+        settled: !state.swap && !state.transition && !state.rackReady && !state.rackMotion?.moving && offlineCaptureIdentity(state.view) === offlineCaptureIdentity(state.desired) && state.activeSeconds >= state.interactionUntil &&
+          (!state.model?.engineering?.inspection || !isRackServiceDetail(state.view) || state.model.engineering.inspection.amount === 1),
         still: (current.paused || current.reducedMotion || !current.equipmentEnabled) && !state.previousMotion && !current.presentation?.playing,
         cssSize: [dimensions.current.width, dimensions.current.height], quality: state.quality, dpr: gl.getPixelRatio(), sampling: state.model?.engineering?.surfaces?.sampling ?? "unavailable",
       }
@@ -335,6 +345,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
           sampling: { anisotropy: anisotropies[0] ?? 1, alphaToCoverage: !!attributes?.antialias && samples > 1 },
           camera: { projection: currentCamera instanceof PerspectiveCamera ? "perspective" : "orthographic", projectionMatrix: currentCamera.projectionMatrix.toArray(), matrixWorld: currentCamera.matrixWorld.toArray(), target: state.frame?.target.toArray() ?? null },
           mechanism: state.rackMotion?.snapshot() ?? null,
+          inspectionLight: model.engineering?.inspection?.snapshot(),
           color: { outputColorSpace: gl.outputColorSpace, toneMapping: gl.toneMapping, exposure: gl.toneMappingExposure },
           resources: { drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles, materials: model.statistics.materials, estimatedBytes: model.statistics.estimatedBytes, peakEstimatedBytes: model.statistics.peakEstimatedBytes, environmentBytes: model.statistics.environmentBytes, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures },
           graphics: { renderer: debug ? String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "unavailable", vendor: debug ? String(context.getParameter(debug.UNMASKED_VENDOR_WEBGL)) : "unavailable", samples, antialias: !!attributes?.antialias, maxRenderbufferSize: context.getParameter(context.MAX_RENDERBUFFER_SIZE), maxViewportDimensions: Array.from(context.getParameter(context.MAX_VIEWPORT_DIMS) as Int32Array), maxAnisotropy: gl.capabilities.getMaxAnisotropy() },
@@ -395,6 +406,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     const serviceError = rackServiceCommandError(requested, state.view, state.transition?.view ?? null, state.rackMotion?.snapshot() ?? null, Boolean(state.model!.metadata.specimen?.rackMotion?.serviceDetail))
     if (serviceError) { latest.current.onAssetState?.({ phase: "failed", view: requested, reason: serviceError }); return }
     const epoch = ++state.epoch
+    state.model?.engineering?.inspection?.clear()
     state.desired = requested; state.pending?.abort(); state.pending = null
     state.rackReady = null
     if (state.deadlineTimer) clearTimeout(state.deadlineTimer)
@@ -403,6 +415,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     latest.current.onAssetState?.({ phase: "loading", view: requested })
     const fail = (reason: string) => {
       if (state.epoch !== epoch || state.disposed) return
+      state.model?.engineering?.inspection?.clear()
       state.pending?.abort(); state.pending = null
       if (state.swap) {
         state.model?.dispose(); const prior = state.swap; bindModel(prior.old); prior.old.scene.visible = true
@@ -502,10 +515,10 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
   useEffect(() => {
     const element = gl.domElement, ray = new Raycaster(), pointer = new Vector2(), intersections: Intersection<Object3D>[] = []
     const pointers = new Set<number>()
-    let gesture: Gesture | null = null, began: FacilityInspectionTarget | null = null, preview = ""
+    let gesture: Gesture | null = null, began: FacilityInspectionTarget | null = null, preview = "", epoch = -1
     const hit = (x: number, y: number) => {
       const state = runtime.current, model = state.model
-      if (!model || state.swap || state.transition || !latest.current.visible) return null
+      if (!model || state.disposed || state.swap || state.transition || state.rackMotion?.moving || !latest.current.visible) return null
       const ndc = canvasNdc(x, y, element.getBoundingClientRect()); if (!ndc) return null
       pointer.set(...ndc); ray.setFromCamera(pointer, activeCamera.current); intersections.length = 0
       ray.intersectObjects(model.surfacePicks.filter(isObjectVisible), false, intersections)
@@ -515,38 +528,55 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     }
     const show = (target: FacilityInspectionTarget | null) => {
       const key = targetKey(target)
-      if (key !== preview) { preview = key; latest.current.onTargetPreview?.(target); if (!latest.current.onTargetPreview) latest.current.onPreview(target?.system ?? null) }
+      if (key === preview) return
+      preview = key
+      latest.current.onTargetPreview?.(target)
+      if (!latest.current.onTargetPreview) latest.current.onPreview(target?.system ?? null)
       element.style.cursor = target ? "pointer" : "default"
     }
     const cancel = () => { if (gesture) gesture = cancelGesture(gesture); show(null) }
     const down = (event: PointerEvent) => {
       pointers.add(event.pointerId); if (pointers.size !== 1) { cancel(); return }
-      if (event.target !== element || event.button !== 0) return
+      if (event.target !== element || event.button !== 0 || !event.isPrimary) return
+      epoch = runtime.current.epoch
       began = hit(event.clientX, event.clientY); gesture = began ? pointerDown(event.pointerId, began.system, event.clientX, event.clientY) : null
     }
     const move = (event: PointerEvent) => {
-      if (gesture) gesture = pointerMove(gesture, event.pointerId, event.clientX, event.clientY)
+      if (gesture && !gesture.cancelled) {
+        // Preserve maximum excursion even when a browser groups a drag and
+        // return into one move. Hover picking remains synchronous.
+        for (const sample of event.getCoalescedEvents?.() ?? []) {
+          gesture = pointerMove(gesture, event.pointerId, sample.clientX, sample.clientY)
+        }
+        gesture = pointerMove(gesture, event.pointerId, event.clientX, event.clientY)
+      }
       if (event.target === element && event.pointerType !== "touch" && !event.buttons) show(hit(event.clientX, event.clientY))
     }
     const up = (event: PointerEvent) => {
       pointers.delete(event.pointerId)
-      const target = hit(event.clientX, event.clientY)
+      // Implicit touch capture keeps event.target on the canvas even if a
+      // control has since covered it. Require the same surface and command.
+      const eligible = gesture && !gesture.cancelled && gesture.pointerId === event.pointerId &&
+        epoch === runtime.current.epoch && event.target === element &&
+        document.elementFromPoint(event.clientX, event.clientY) === element
+      const target = eligible ? hit(event.clientX, event.clientY) : null
       if (gesture && target && targetKey(target) === targetKey(began) && pointerUp(gesture, event.pointerId, target.system, event.clientX, event.clientY)) {
         if (latest.current.onTarget) latest.current.onTarget(target); else latest.current.onSelect(target.system)
       }
       gesture = null; began = null
     }
     const pointerCancel = (event: PointerEvent) => { pointers.delete(event.pointerId); cancel() }
-    const hidden = () => { if (document.hidden) { pointers.clear(); cancel() } }
+    const blur = () => { pointers.clear(); cancel() }
+    const hidden = () => { if (document.hidden) blur() }
     const leave = () => show(null)
-    window.addEventListener("pointerdown", down, { passive: true }); window.addEventListener("pointermove", move, { passive: true }); window.addEventListener("pointerup", up, { passive: true }); window.addEventListener("pointercancel", pointerCancel, { passive: true }); window.addEventListener("scroll", cancel, { passive: true, capture: true }); window.addEventListener("blur", cancel); document.addEventListener("visibilitychange", hidden); element.addEventListener("pointerleave", leave)
-    return () => { cancel(); window.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", pointerCancel); window.removeEventListener("scroll", cancel, true); window.removeEventListener("blur", cancel); document.removeEventListener("visibilitychange", hidden); element.removeEventListener("pointerleave", leave) }
+    window.addEventListener("pointerdown", down, { passive: true }); window.addEventListener("pointermove", move, { passive: true }); window.addEventListener("pointerup", up, { passive: true }); window.addEventListener("pointercancel", pointerCancel, { passive: true }); window.addEventListener("scroll", cancel, { passive: true, capture: true }); window.addEventListener("blur", blur); document.addEventListener("visibilitychange", hidden); element.addEventListener("pointerleave", leave)
+    return () => { cancel(); window.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", pointerCancel); window.removeEventListener("scroll", cancel, true); window.removeEventListener("blur", blur); document.removeEventListener("visibilitychange", hidden); element.removeEventListener("pointerleave", leave) }
   }, [gl, camera])
 
   /* eslint-disable react-hooks/immutability -- This Fiber render callback updates session-owned Three.js objects and GPU buffers on each frame. */
   useFrame(() => {
     const state = runtime.current, model = state.model, current = latest.current
-    if (!model || !current.visible) return
+    if (!model || state.disposed || !current.visible) return
     const started = performance.now(), { delta, interval, targetFps } = state.scheduled
     const presentation = state.transition?.view ?? (state.swap ? state.desired : state.view)
     const closed = state.rackMotion ? state.rackMotion.closed : presentation.kind === "overview" || presentation.pose === "closed"
@@ -577,6 +607,11 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     if (state.rackMotion?.sample(delta, current.paused || current.reducedMotion || !current.equipmentEnabled || state.quality === "still")) updateLedAnchors(model)
     const bindings = model.engineering!
     const snap = current.paused || current.reducedMotion || state.quality === "still", blend = 1 - Math.exp(-Math.max(delta, 1 / 60) * 5000 / probe.accent.transitionMs)
+    const lightSettling = bindings.inspection?.sample(
+      !!state.rackMotion?.serviceReady && !state.rackReady && !state.swap && !transition && !state.assetError &&
+        isRackServiceDetail(state.view) && isRackServiceDetail(state.desired),
+      current.previewTarget?.partId ?? current.target?.partId, snap || !current.equipmentEnabled ? 1 : blend,
+    )
     const equipmentSettling = ecosystem ? blendPresentationWeights(bindings.equipmentWeights, state.selectionEquipment, ecosystem.equipment, blend, snap) : blendWeights(bindings.equipmentWeights, state.selectedEquipment, state.previewEquipment, probe.accent.previewWeight, blend, snap)
     const settling = (ecosystem ? blendPresentationWeights(bindings.routeWeights, state.selectionRoutes, ecosystem.routes, blend, snap) : blendWeights(bindings.routeWeights, state.selectedRoutes, state.previewRoutes, probe.accent.previewWeight, blend, snap)) || equipmentSettling
     if (ecosystem && bindings.ecosystem) {
@@ -584,6 +619,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
     } else state.routeActivity?.sample(state.animationSeconds, moving, state.selectedRoutes, bindings.routePhases)
     state.renderedModel = null
     try { gl.render(scene, activeCamera.current) } catch {
+      bindings.inspection?.clear()
       if (state.swap) state.assetFailure?.("That equipment view could not render. The previous view is still available.")
       else current.onFailure("The graphics view was interrupted. You can retry.")
       return
@@ -613,7 +649,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
         quality.current?.evaluate(state.recent.slice(0, state.recentCount).filter(sample => sample.at >= state.activeSeconds - 2), Math.min(1, state.activeSeconds - state.evaluatedAt)); state.evaluatedAt = state.activeSeconds
       }
     }
-    if (settling) state.interactionUntil = Math.max(state.interactionUntil, state.activeSeconds + .05)
+    if (settling || lightSettling) state.interactionUntil = Math.max(state.interactionUntil, state.activeSeconds + .05)
     configure()
   }, 1)
   /* eslint-enable react-hooks/immutability */
@@ -648,6 +684,7 @@ export function EngineeringSession(props: FacilityCanvasProps & { onDpr: (value:
         finiteLight: state.finiteLight ? { position: state.finiteLight.light.position.toArray(), intensity: state.finiteLight.light.intensity, count: 1, shadows: false } : null,
         interactionUntil: state.interactionUntil, clockSeconds: state.activeSeconds, transitionRemaining: state.transition ? state.transition.duration - state.transition.elapsed : 0,
         ...(state.rackMotion ? { rackMotion: state.rackMotion.snapshot() } : {}),
+        inspectionLight: model?.engineering?.inspection?.snapshot(),
         missedRatio: missedFrameSlotRatio(state.recent.slice(0, state.recentCount)),
         ...(state.ecosystemActivity ? { ecosystem: { ...state.ecosystemActivity.snapshot(), presentationSeconds: state.ecosystemActivity.output.seconds, traceCount: Number(state.ecosystemActivity.output.traces[0] >= 0) + Number(state.ecosystemActivity.output.traces[8] >= 0), brightLedCount: model && state.previousMotion ? Array.from(model.leds.instanceColor!.array).filter((value, index) => index % 3 === 0 && Math.floor(index / 3) % 4 !== 3 && value > .12001).length : 0, fanSpeedMultipliers: Array.from(state.ecosystemActivity.output.fans), traceSlots: Array.from(state.ecosystemActivity.output.traces), section: state.section } } : {}),
         ...(includeEquipment && model ? { equipment: { fans: model.fans.map(fan => ({ phase: fan.phase, axis: fan.axis.toArray(), quaternion: fan.object.quaternion.toArray() })), ledColors: Array.from(model.leds.instanceColor!.array) } } : {}),

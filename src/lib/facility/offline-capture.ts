@@ -29,6 +29,7 @@ export type OfflineCaptureFrame = {
   actualCssSize: readonly [number, number]; canvasCssSize: readonly [number, number]
   dpr: number; sampling: { anisotropy: number; alphaToCoverage: boolean }
   camera: { projection: string; projectionMatrix: number[]; matrixWorld: number[]; target: number[] | null }
+  inspectionLight?: { amount: number; weights: number[] }
   mechanism: unknown; color: { outputColorSpace: string; toneMapping: number; exposure: number }
   resources: { drawCalls: number; triangles: number; materials: number; estimatedBytes: number; peakEstimatedBytes: number; environmentBytes: number; geometries: number; textures: number }
   graphics: { renderer: string; vendor: string; samples: number; antialias: boolean; maxRenderbufferSize: number; maxViewportDimensions: number[]; maxAnisotropy: number }

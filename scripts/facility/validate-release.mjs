@@ -5,7 +5,8 @@ import { join, relative, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { execFileSync } from "node:child_process"
 import sharp from "sharp"
-import { readFacilityRegistry, validateSelectedFacility } from "./build-selection.mjs"
+import { readApprovedManifest, readFacilityRegistry, validateSelectedFacility } from "./build-selection.mjs"
+import { validateInspectionField } from "../../src/lib/facility/inspection-field.mjs"
 
 import { overviewFiles as expectedFiles, expectedReleaseFiles, manifestSchema, registrySchema, releasePattern } from "../../src/lib/facility/manifest-schema.mjs"
 export { expectedFiles, expectedReleaseFiles, manifestSchema, registrySchema, releasePattern }
@@ -13,24 +14,59 @@ export const hash = bytes => createHash("sha256").update(bytes).digest("hex")
 
 /** A saved specimen master can otherwise retain an older packed image with the
  * same name. V5 derivatives share one baked atlas set, including exact bytes. */
-function embeddedSurfaceHashes(bytes) {
-  const jsonLength = bytes.readUInt32LE(12)
-  const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString())
-  const binaryStart = 28 + jsonLength
+function embeddedSurfaces(document, binary) {
+  let orm
   const roles = new Map()
   for (const material of document.materials) {
     for (const [role, reference] of [["normal", material.normalTexture], ["orm", material.pbrMetallicRoughness?.metallicRoughnessTexture], ["color", material.pbrMetallicRoughness?.baseColorTexture]]) {
       if (!reference) continue
       const image = document.images[document.textures[reference.index].source]
       const view = document.bufferViews[image.bufferView]
-      const start = binaryStart + (view.byteOffset ?? 0)
-      const digest = hash(bytes.subarray(start, start + view.byteLength))
+      const start = view.byteOffset ?? 0
+      const bytes = binary.subarray(start, start + view.byteLength)
+      if (role === "orm") orm = bytes
+      const digest = hash(bytes)
       if (roles.has(role)) assert.equal(roles.get(role), digest, `Multiple ${role} atlases in one asset`)
       roles.set(role, digest)
     }
   }
   assert.deepEqual([...roles.keys()].sort(), ["color", "normal", "orm"], "V5 must contain its complete shared atlas set")
-  return Object.fromEntries([...roles].sort(([a], [b]) => a.localeCompare(b)))
+  return { hashes: Object.fromEntries(roles), orm }
+}
+
+// The rack alone owns the contact tile. Duplicating it onto unrelated models
+// changed their most distant mip levels even with no direct UV overlap.
+async function inspectionParent(manifest) {
+  const { parentRelease, parentManifestSha256 } = manifest.source.derivation
+  const entry = (await readFacilityRegistry()).find(item => item.release === parentRelease)
+  assert.equal(entry?.manifestSha256, parentManifestSha256, "Unapproved inspection parent")
+  const { manifest: parent } = await readApprovedManifest(entry)
+  for (const name of ["facility.glb", "cooling.glb"]) {
+    assert.deepEqual(manifest.files.find(file => file.file === name), parent.files.find(file => file.file === name), `${name} must match the original model and atlas exactly`)
+  }
+  const bytes = await readFile(join("src/content/facility-releases", parentRelease, "rack.glb"))
+  assert.equal(hash(bytes), parent.files.find(file => file.file === "rack.glb").sha256)
+  const length = bytes.readUInt32LE(12)
+  return embeddedSurfaces(JSON.parse(bytes.subarray(20, 20 + length).toString()), bytes.subarray(28 + length))
+}
+
+async function verifyContactTile(parent, rack) {
+  assert.equal(parent.hashes.orm, "7ad5bf03d3542d0668d7f960b30f64858704482c8b0034cefedda2a0caed7904")
+  assert.deepEqual(rack.hashes, { ...parent.hashes, orm: "e8121ad8ada19571dce65e75a5940a07862be38cc222d10e798a4d737bdeb602" }, "Unapproved inspection atlas")
+  const [original, contact] = await Promise.all([parent.orm, rack.orm].map(async bytes => {
+    const { info, data } = await sharp(bytes).raw().toBuffer({ resolveWithObject: true })
+    assert.deepEqual([info.width, info.height, info.channels], [512, 512, 4])
+    return data
+  }))
+  const rubber = original.readUIntBE((48 * 512 + 464) * 4 + 1, 3)
+  for (let y = 0; y < 32; y++) for (let x = 480; x < 512; x++) {
+    const pixel = (y * 512 + x) * 4
+    assert.equal(original.readUInt32BE(pixel), 0xffffffff, "Reserved tile already in use")
+    assert.equal(contact.readUIntBE(pixel + 1, 3), rubber, "Rubber roughness, metallic or alpha changed")
+    // Restore the reserved pixels in the decoded comparison buffer only.
+    contact.writeUInt32BE(0xffffffff, pixel)
+  }
+  assert(original.equals(contact), "Contact bake modified texels outside the reserved 32×32 tile")
 }
 
 /** Shared by staging, freezing and registered-release validation. */
@@ -40,7 +76,8 @@ export async function validateFacilityDirectory(directory, release, { manifestDi
   if (manifestDigest) assert.equal(hash(manifestBytes), manifestDigest, "Unapproved manifest bytes")
   const manifest = manifestSchema.parse(JSON.parse(manifestBytes))
   assert.equal(manifest.release, release, "Manifest release identity mismatch")
-  let surfaceHashes
+  const parent = manifest.specimens?.rack?.profile.surfaces?.inspectionLight ? await inspectionParent(manifest) : null
+  let surfaceHashes = parent?.hashes
   assert.deepEqual((await readdir(directory)).sort(), [...expectedReleaseFiles(manifest), "manifest.json"].sort(), "Release must contain only complete allowlisted artifacts")
   for (const file of manifest.files) {
     const bytes = await readFile(join(directory, file.file))
@@ -51,8 +88,13 @@ export async function validateFacilityDirectory(directory, release, { manifestDi
       assert.equal(metadata.format, "webp", "Posters must be actual WebP files")
       assert.deepEqual([metadata.width, metadata.height], file.file === "poster-mobile.webp" ? [680, manifest.profile.inspection ? 510 : 400] : [1360, 800], "Poster camera aspect/dimensions mismatch")
     } else {
+      const jsonLength = bytes.readUInt32LE(12)
+      const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString())
+      const binary = bytes.subarray(28 + jsonLength)
+      const specimen = file.file === "facility.glb" ? undefined : file.file.slice(0, -4)
+      const profile = specimen ? manifest.specimens?.[specimen]?.profile : manifest.profile
+      validateInspectionField(document, binary, profile?.surfaces, specimen)
       if (file.file === "facility.glb" && manifest.equipmentIndex) {
-        const document = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
         const root = document.nodes.find(node => node.extras?.gnId === "GN_EXPORT")
         const topology = typeof root?.extras?.gnTopology === "string" ? JSON.parse(root.extras.gnTopology) : root?.extras?.gnTopology
         assert(topology?.equipment, "Public equipment index requires authored topology")
@@ -60,9 +102,10 @@ export async function validateFacilityDirectory(directory, release, { manifestDi
       }
       execFileSync(process.execPath, ["assets-source/facility/validate.mjs", join(directory, file.file), file.file === "facility.glb" ? (reportPath ?? resolve("build/facility", release, "validation.json")) : resolve("build/facility", release, file.file.replace(".glb", "-validation.json"))], { stdio: "pipe" })
       if (manifest.profile.surfaces) {
-        const hashes = embeddedSurfaceHashes(bytes)
-        if (surfaceHashes) assert.deepEqual(hashes, surfaceHashes, `${file.file} contains stale or divergent surface atlases`)
-        else surfaceHashes = hashes
+        const surfaces = embeddedSurfaces(document, binary)
+        if (parent && specimen === "rack") await verifyContactTile(parent, surfaces)
+        else if (surfaceHashes) assert.deepEqual(surfaces.hashes, surfaceHashes, `${file.file} contains stale or divergent surface atlases`)
+        else surfaceHashes = surfaces.hashes
       }
     }
   }

@@ -10,7 +10,7 @@ import { chromium } from "@playwright/test"
 import sharp from "sharp"
 import { hash } from "../../assets-source/facility/benchmark-surfaces.mjs"
 
-const RUNTIME = ["asset-runtime", "asset-preflight", "surface-contract", "surface-coverage", "topology-runtime", "engineering-materials", "render-environment", "render-framing", "inspection-camera", "inspection-contract", "rack-motion", "finite-light"]
+const RUNTIME = ["asset-runtime", "asset-preflight", "surface-contract", "surface-coverage", "topology-runtime", "engineering-materials", "render-environment", "render-framing", "inspection-camera", "inspection-contract", "inspection-light", "rack-motion", "finite-light"]
 const MODES = ["final", "gray", "normal", "roughness", "ao", "metalness", "uv"]
 const POSES = { overview: ["overview"], rack: ["closed", "cutaway", "service", "service-connection"], cooling: ["closed", "cutaway", "service"] }
 const PATCHES = new Set(["profile.lighting.finite.position", "profile.lighting.finite.intensity", "profile.lighting.directional.0.intensity", "profile.lighting.directional.1.intensity", "profile.lighting.hemisphere.intensity", ...["rack", "cooling"].flatMap(kind => [`specimens.${kind}.profile.lighting.finite.position`, `specimens.${kind}.profile.lighting.finite.intensity`])])
@@ -40,6 +40,7 @@ export async function prepareCapture(config) {
   }
   for (const name of RUNTIME) await moduleFile(`/runtime/${name}`, `src/lib/facility/${name}.ts`, true)
   await moduleFile("/runtime/types", "src/types/facility.ts", true)
+  await moduleFile("/runtime/inspection-field.mjs", "src/lib/facility/inspection-field.mjs")
   await moduleFile("/fixture.js", "scripts/qa/premium-material-fixture.mjs")
   for (const name of ["build/three.module.js", "build/three.core.js", "examples/jsm/loaders/GLTFLoader.js", "examples/jsm/utils/BufferGeometryUtils.js", "examples/jsm/utils/SkeletonUtils.js"]) await moduleFile(`/vendor/three/${name}`, `node_modules/three/${name}`)
   for (const file of ["package-lock.json", "scripts/qa/premium-material-capture.mjs"]) sourceDigests[file] = hash(await readFile(file))

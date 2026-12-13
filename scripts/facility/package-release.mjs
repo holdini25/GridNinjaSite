@@ -6,13 +6,16 @@ import { expectedReleaseFiles, hash, manifestSchema, registrySchema, releasePatt
 import { assetByteCeiling } from "../../src/lib/facility/manifest-schema.mjs"
 
 const args = process.argv.slice(2)
-let release, freeze = false
+let release, inspectionReport, inspectionReference, freeze = false
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--release" && !release) release = args[++i]
   else if (args[i] === "--freeze" && !freeze) freeze = true
-  else throw new Error("Usage: package-release.mjs --release facility-vN [--freeze]")
+  else if (args[i] === "--inspection-report" && !inspectionReport) inspectionReport = args[++i]
+  else if (args[i] === "--inspection-reference" && !inspectionReference) inspectionReference = args[++i]
+  else throw new Error("Usage: package-release.mjs --release facility-vN [--freeze [--inspection-report <derivative.json> --inspection-reference <comparison.json>]]")
 }
 assert(typeof release === "string" && releasePattern.test(release), "An explicit valid --release facility-vN is required")
+assert(!(inspectionReport || inspectionReference) || freeze, "Inspection evidence is only valid when freezing a reviewed derivative")
 const root = process.cwd()
 const candidate = join(root, "build/facility", release)
 const destination = join(candidate, "release")
@@ -110,20 +113,30 @@ try {
   } else {
     // Freeze the already reviewed staged bytes. Never silently restage changed input.
     const { manifest, manifestBytes } = await validateFacilityDirectory(destination, release, { reportPath: join(candidate, "validation.json") })
-    assert.deepEqual(manifest.source, await currentSource(manifest.source.modules, manifest.source.masters), "Source changed after staging; stage and review again")
-    assert.deepEqual(manifest.profile, JSON.parse(await readFile(join(source, "render-profile.json"), "utf8")), "Render profile changed after staging; recapture and review")
-    const capture = JSON.parse(await readFile(join(candidate, "capture-profile.json"), "utf8"))
-    assert.equal(capture.release, release, "Capture release mismatch")
-    assert.equal(capture.modelSha256, manifest.files.find(file => file.file === "facility.glb").sha256, "Posters were captured from a different model")
-    assert.equal(capture.profileSha256, hash(Buffer.from(JSON.stringify(manifest.profile))), "Posters were captured under a different render profile")
-    if (manifest.specimens) {
-      assert.deepEqual(manifest.specimens, JSON.parse(await readFile(join(candidate, "specimen-descriptors.json"), "utf8")), "Specimen descriptors changed after staging")
-      for (const [kind, specimen] of Object.entries(manifest.specimens)) {
-        assert.equal(capture.specimens?.[kind]?.modelSha256, manifest.files.find(file => file.file === `${kind}.glb`).sha256, "Specimen capture model mismatch")
-        assert.equal(capture.specimens?.[kind]?.profileSha256, hash(Buffer.from(JSON.stringify(specimen.profile))), "Specimen capture profile mismatch")
+    if (manifest.specimens?.rack?.profile.surfaces?.inspectionLight) {
+      assert(inspectionReport && inspectionReference, "Freezing a baked inspection light requires --inspection-report and --inspection-reference")
+      const { derivation, ...base } = manifest.source
+      assert(derivation, "Inspection lighting requires an immutable parent")
+      assert.deepEqual(base, await currentSource(base.modules, base.masters), "Source changed after staging; stage and review again")
+      const { verifyInspectionFreeze } = await import("./verify-inspection-freeze.mjs")
+      await verifyInspectionFreeze(candidate, manifest, manifestBytes, registry, inspectionReport, inspectionReference)
+    } else {
+      assert(!inspectionReport && !inspectionReference, "The staged rack has no inspection light")
+      assert.deepEqual(manifest.source, await currentSource(manifest.source.modules, manifest.source.masters), "Source changed after staging; stage and review again")
+      assert.deepEqual(manifest.profile, JSON.parse(await readFile(join(source, "render-profile.json"), "utf8")), "Render profile changed after staging; recapture and review")
+      const capture = JSON.parse(await readFile(join(candidate, "capture-profile.json"), "utf8"))
+      assert.equal(capture.release, release, "Capture release mismatch")
+      assert.equal(capture.modelSha256, manifest.files.find(file => file.file === "facility.glb").sha256, "Posters were captured from a different model")
+      assert.equal(capture.profileSha256, hash(Buffer.from(JSON.stringify(manifest.profile))), "Posters were captured under a different render profile")
+      if (manifest.specimens) {
+        assert.deepEqual(manifest.specimens, JSON.parse(await readFile(join(candidate, "specimen-descriptors.json"), "utf8")), "Specimen descriptors changed after staging")
+        for (const [kind, specimen] of Object.entries(manifest.specimens)) {
+          assert.equal(capture.specimens?.[kind]?.modelSha256, manifest.files.find(file => file.file === `${kind}.glb`).sha256, "Specimen capture model mismatch")
+          assert.equal(capture.specimens?.[kind]?.profileSha256, hash(Buffer.from(JSON.stringify(specimen.profile))), "Specimen capture profile mismatch")
+        }
       }
+      for (const file of manifest.files.filter(file => file.file.endsWith(".webp"))) assert.equal(capture.posters?.[file.file], file.sha256, "Staged poster differs from its browser capture")
     }
-    for (const file of manifest.files.filter(file => file.file.endsWith(".webp"))) assert.equal(capture.posters?.[file.file], file.sha256, "Staged poster differs from its browser capture")
     const target = join(root, "src/content/facility-releases", release)
     let createdTarget = false
     let committed = false

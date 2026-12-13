@@ -106,6 +106,19 @@ test("real v7 pointer picks survive perspective resize and overview restoration 
   await expect(page).toHaveURL(url => !url.searchParams.has("focus"))
   await scrollFacilityIntoView(inspector)
   const gesture = await rackFacePoint(canvas)
+  // A surface covered after press must not commit through a control overlay.
+  await page.mouse.move(gesture.x, gesture.y); await page.mouse.down()
+  await canvas.evaluate(element => {
+    const cover = document.createElement("button")
+    cover.setAttribute("data-pick-test-cover", "")
+    cover.style.cssText = "position:fixed;inset:0;z-index:2147483647"
+    element.ownerDocument.body.append(cover)
+  })
+  await page.mouse.up()
+  await page.locator("[data-pick-test-cover]").evaluate(element => element.remove())
+  await expect(page).toHaveURL(url => !url.searchParams.has("focus"))
+  await expect(selectedRack).toHaveAttribute("aria-pressed", "false")
+
   await page.mouse.move(gesture.x, gesture.y); await page.mouse.down()
   await page.mouse.move(gesture.x + 8, gesture.y); await page.mouse.move(gesture.x, gesture.y); await page.mouse.up()
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(null))))

@@ -53,5 +53,10 @@
     "release": "facility-v12",
     "status": "available",
     "manifestSha256": "95e5b6394da9183cdc57d00992407ffec4fd6d55d1674ffd9bb8d13b6955658f"
+  },
+  {
+    "release": "facility-v13",
+    "status": "available",
+    "manifestSha256": "a3822f37871e3657c11c364a9b4c6010dd4d0400ac2688cf4307b643b5b4adb2"
   }
 ]

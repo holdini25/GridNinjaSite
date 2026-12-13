@@ -1,0 +1,309 @@
+{
+  "parent": "95e5b6394da9183cdc57d00992407ffec4fd6d55d1674ffd9bb8d13b6955658f",
+  "candidate": "e160d109d49ed3265e8e68a63c08dff6d934357a7ba422873e5efe1ef8a00811",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+  "comparisons": [
+    {
+      "profile": "desktop-poster",
+      "pose": "neutral",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "resources": {
+        "drawCalls": 39,
+        "triangles": 35516,
+        "materials": 9,
+        "estimatedBytes": 8059910,
+        "peakEstimatedBytes": 9698310,
+        "environmentBytes": 2359296,
+        "geometries": 39,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "desktop-poster",
+      "pose": "air-path",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "resources": {
+        "drawCalls": 38,
+        "triangles": 34980,
+        "materials": 9,
+        "estimatedBytes": 8059910,
+        "peakEstimatedBytes": 9698310,
+        "environmentBytes": 2359296,
+        "geometries": 39,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "desktop-poster",
+      "pose": "rack-closed",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "inspectionLight": {
+        "amount": 0,
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 26,
+        "triangles": 8972,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "desktop-poster",
+      "pose": "rack-service",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "inspectionLight": {
+        "amount": 0,
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 26,
+        "triangles": 8972,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "desktop-poster",
+      "pose": "rack-service-cutaway",
+      "changed": 19,
+      "maximum": 5,
+      "mean": 2.3157894736842106,
+      "inspectionLight": {
+        "amount": 0,
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 24,
+        "triangles": 8792,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "desktop-poster",
+      "pose": "rack-service-connection",
+      "changed": 1308,
+      "maximum": 51,
+      "mean": 27.381498470948014,
+      "inspectionLight": {
+        "amount": 1,
+        "weights": [
+          0,
+          18.52016258239746,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 22,
+        "triangles": 8732,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "desktop-poster",
+      "pose": "cooling-closed",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "resources": {
+        "drawCalls": 17,
+        "triangles": 4194,
+        "materials": 7,
+        "estimatedBytes": 5727660,
+        "peakEstimatedBytes": 9536447,
+        "environmentBytes": 2359296,
+        "geometries": 17,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "neutral",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "resources": {
+        "drawCalls": 39,
+        "triangles": 35516,
+        "materials": 9,
+        "estimatedBytes": 8059910,
+        "peakEstimatedBytes": 9698310,
+        "environmentBytes": 2359296,
+        "geometries": 39,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "air-path",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "resources": {
+        "drawCalls": 38,
+        "triangles": 34980,
+        "materials": 9,
+        "estimatedBytes": 8059910,
+        "peakEstimatedBytes": 9698310,
+        "environmentBytes": 2359296,
+        "geometries": 39,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "rack-closed",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "inspectionLight": {
+        "amount": 0,
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 26,
+        "triangles": 8972,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "rack-service",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "inspectionLight": {
+        "amount": 0,
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 26,
+        "triangles": 8972,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "rack-service-cutaway",
+      "changed": 16,
+      "maximum": 4,
+      "mean": 1.875,
+      "inspectionLight": {
+        "amount": 0,
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 24,
+        "triangles": 8792,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "rack-service-connection",
+      "changed": 346,
+      "maximum": 50,
+      "mean": 25.890173410404625,
+      "inspectionLight": {
+        "amount": 1,
+        "weights": [
+          0,
+          18.52016258239746,
+          0
+        ]
+      },
+      "resources": {
+        "drawCalls": 22,
+        "triangles": 8732,
+        "materials": 8,
+        "estimatedBytes": 6168083,
+        "peakEstimatedBytes": 12130841,
+        "environmentBytes": 2359296,
+        "geometries": 26,
+        "textures": 5
+      }
+    },
+    {
+      "profile": "mobile-native",
+      "pose": "cooling-closed",
+      "changed": 0,
+      "maximum": 0,
+      "mean": 0,
+      "resources": {
+        "drawCalls": 17,
+        "triangles": 4194,
+        "materials": 7,
+        "estimatedBytes": 5727660,
+        "peakEstimatedBytes": 9536447,
+        "environmentBytes": 2359296,
+        "geometries": 17,
+        "textures": 5
+      }
+    }
+  ]
+}

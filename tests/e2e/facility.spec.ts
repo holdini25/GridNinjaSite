@@ -2,10 +2,11 @@ import AxeBuilder from "@axe-core/playwright"
 import { scrollFacilityIntoView, chooseFacilityStillImage, openAssessmentControls, settleFacilityActivity, waitForFacilityReady, expectFacilityAutomaticAcquisition } from "../support/facility-viewer"
 import { expect, test } from "@playwright/test"
 import { assessCanvasObservation, observeProductionCanvas } from "../support/canvas-mutation-window"
-import facilityManifest from "../../src/content/facility-releases/facility-v12/manifest.json"
+import { validateSelectedFacility } from "../../scripts/facility/build-selection.mjs"
 
 test.describe("facility inspection", () => {
   test("a browser receives the approved decoded model through negotiated HTTP compression", async ({ page }) => {
+    const { manifest: facilityManifest } = await validateSelectedFacility()
     const model = facilityManifest.files.find(file => file.file === "facility.glb")!
     await page.goto("/robots.txt")
     const result = await page.evaluate(async path => {
@@ -38,7 +39,7 @@ test.describe("facility inspection", () => {
       await expect(page.getByRole("region", { name: "Fixture B decision", exact: true })).toHaveText(caption!)
     }
     const canvas = inspector.locator("canvas")
-    expect(await canvas.evaluate((element: HTMLCanvasElement) => element.__gnFacilitySnapshot!().drawCalls)).toBeLessThanOrEqual(40)
+    expect(await canvas.evaluate((element: HTMLCanvasElement) => element.__gnFacilitySnapshot!().drawCalls)).toBeLessThanOrEqual(39)
     expect(await canvas.evaluate((element: HTMLCanvasElement) => element.__gnFacilitySnapshot!().triangles)).toBeLessThanOrEqual(60_000)
     await settleFacilityActivity(page, inspector, testInfo)
     await inspector.getByLabel("Display options", { exact: true }).focus()
@@ -61,9 +62,10 @@ test.describe("facility inspection", () => {
     const inspector = page.getByTestId("facility-inspection")
     await scrollFacilityIntoView(inspector)
     await waitForFacilityReady(page, inspector)
+    const { manifest: facilityManifest } = await validateSelectedFacility()
     await expect(inspector).toHaveAttribute("data-release", facilityManifest.release)
     const observation = await inspector.locator("canvas").evaluate(observeProductionCanvas)
-    const assessment = assessCanvasObservation(observation, facilityManifest.profile.engineering.rendering)
+    const assessment = assessCanvasObservation(observation, facilityManifest.profile.engineering!.rendering)
     await testInfo.attach("canvas-mutations", { body: Buffer.from(JSON.stringify({ observation, assessment })), contentType: "application/json" })
     expect(assessment.failures).toEqual([])
     expect(assessment.diagnostics).toEqual({ hook: "undefined", framesAttribute: false, mutations: [] })

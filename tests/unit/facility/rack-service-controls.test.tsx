@@ -52,6 +52,17 @@ it("guides committed endpoints, permits skipping inspection, and preserves cutaw
   expect(primary()).toHaveTextContent("Close door")
 })
 
+it("describes the plug light only after a capable assembly has settled", () => {
+  const props = setup()
+  const release = { ...props.release, specimens: { rack: { profile: { surfaces: { inspectionLight: { version: 1 } } } } } } as FacilityVisualRelease
+  const rendered = render(<FacilityEngineeringControls {...props} activeView={closeup} requestedView={closeup} />)
+  expect(screen.queryByText(/inspection light marks/)).not.toBeInTheDocument()
+  rendered.rerender(<FacilityEngineeringControls {...props} release={release} activeView={service} requestedView={closeup} assetPhase="loading" />)
+  expect(screen.queryByText(/inspection light marks/)).not.toBeInTheDocument()
+  rendered.rerender(<FacilityEngineeringControls {...props} release={release} activeView={closeup} requestedView={closeup} />)
+  expect(screen.getByText(/inspection light marks the fixed plug/)).toBeInTheDocument()
+})
+
 it("reports guard failures and retains facility exit during camera movement", () => {
   const props = setup(), rendered = render(<FacilityEngineeringControls {...props} activeView={service} requestedView={closeup} assetPhase="loading" />)
   fireEvent.click(screen.getByRole("button", { name: "Return to facility" })); expect(props.onReturn).toHaveBeenCalledOnce()

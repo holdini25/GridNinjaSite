@@ -79,6 +79,7 @@ export function createRackMotion(config: Motion, ids: ReadonlyMap<string, Object
       return projection
     },
     get moving() { return track !== null },
+    get serviceReady() { return doorProgress === 1 && trayProgress === 1 && cutaway && track === null },
     get closed() { return doorProgress === 0 && trayProgress === 0 && !cutaway && track === null },
     snapshot() { return { door: doorProgress, tray: trayProgress, cutaway, targetDoor, targetTray, moving: track !== null } },
   }

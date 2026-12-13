@@ -892,6 +892,21 @@ describe("facility-v6 record-backed workload story", () => {
     expect(screen.getByRole("button", { name: "Resume" })).toHaveAttribute("aria-pressed", "true")
   })
 
+  it("keeps the system buttons ahead of the motion notice when Firefox demotes quality during a press", async () => {
+    render(<FacilityInspection {...props} release={nightRelease} loadingPolicy="auto-adaptive" />)
+    await activateEcosystem()
+    fireEvent.click(screen.getByRole("button", { name: "Storage" }))
+    const workloads = screen.getByRole("button", { name: "Workloads" })
+    fireEvent.pointerDown(workloads)
+    act(() => currentCanvas().onQuality!("still"))
+    const retry = screen.getByRole("button", { name: "Try motion again" })
+    expect(workloads.compareDocumentPosition(retry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    fireEvent.pointerUp(workloads)
+    fireEvent.click(workloads)
+    expect(workloads).toHaveAttribute("aria-pressed", "true")
+    expect(currentCanvas().target).toEqual({ system: "workloads" })
+  })
+
   it("never resumes a story automatically after pause, equipment-off or quality demotion", async () => {
     render(<FacilityInspection {...props} release={ecosystemRelease} loadingPolicy="auto-adaptive" />)
     await activateEcosystem()

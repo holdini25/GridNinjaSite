@@ -20,7 +20,7 @@ const sizes = (process.env.FACILITY_MATERIAL_BENCHMARK_SIZES ?? "desktop").split
 })
 const serviceDetail = process.env.FACILITY_MATERIAL_BENCHMARK_SERVICE_DETAIL === "1"
 const digest = bytes => createHash("sha256").update(bytes).digest("hex")
-const runtimeFiles = ["asset-runtime", "asset-preflight", "surface-contract", "surface-coverage", "topology-runtime", "engineering-materials", "render-environment", "render-framing", "inspection-camera", "inspection-contract", "rack-motion", "finite-light"]
+const runtimeFiles = ["asset-runtime", "asset-preflight", "surface-contract", "surface-coverage", "topology-runtime", "engineering-materials", "render-environment", "render-framing", "inspection-camera", "inspection-contract", "inspection-light", "rack-motion", "finite-light"]
 const manifestBytes = await readFile(join(directory, "manifest.json"))
 const manifest = JSON.parse(manifestBytes)
 assert.equal(manifest.release, release)
@@ -33,6 +33,7 @@ async function moduleFile(url, file, transpile = false) {
 }
 for (const name of runtimeFiles) await moduleFile(`/runtime/${name}`, `src/lib/facility/${name}.ts`, true)
 await moduleFile("/runtime/types", "src/types/facility.ts", true)
+await moduleFile("/runtime/inspection-field.mjs", "src/lib/facility/inspection-field.mjs")
 await moduleFile("/fixture.js", "tests/support/facility-asset-material-fixture.mjs")
 for (const name of ["build/three.module.js", "build/three.core.js", "examples/jsm/loaders/GLTFLoader.js", "examples/jsm/utils/BufferGeometryUtils.js", "examples/jsm/utils/SkeletonUtils.js"]) await moduleFile(`/vendor/three/${name}`, `node_modules/three/${name}`)
 resources.set("/", { type: "text/html", body: '<!doctype html><meta charset="utf-8"><title>Facility asset material benchmark</title><style>body{margin:0;background:#080808}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/":"/vendor/three/"}}</script><script type="module" src="/fixture.js"></script>' })

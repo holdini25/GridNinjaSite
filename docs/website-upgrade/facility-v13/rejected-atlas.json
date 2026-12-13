@@ -1,0 +1,224 @@
+[
+  {
+    "source": "build/qa/cinematic-facility-v13/native-01",
+    "verdict": "rejected",
+    "parent": "95e5b6394da9183cdc57d00992407ffec4fd6d55d1674ffd9bb8d13b6955658f",
+    "candidate": "7e3d1d94e86e03cb3bfff20d4b5b7dc6269bfa2293c4f1bdeb9dfeb31dd3ed5d",
+    "bundle": "5f10a2250d42b8fd438d669ed5ab027028dfa88922c091ccec0788875df5df0c",
+    "browser": "158.0.8127.109",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+    "frames": [
+      {
+        "profile": "desktop-poster",
+        "pose": "neutral",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "727a3477b82e1e029881a5bc49a10c49e1602847256726822176ca5650dbab48",
+        "candidate": "727a3477b82e1e029881a5bc49a10c49e1602847256726822176ca5650dbab48"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "air-path",
+        "changed": 71,
+        "maximum": 2,
+        "width": 1360,
+        "height": 800,
+        "parent": "739c0b5050c27d2fec033640d8a819fcb0f105316540333a196b1ee4a48587bc",
+        "candidate": "f0f7dc31a547a0a0af6e0f78c4956b970cb1ab0184e7dc38d0299a15b0bb7f50"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "rack-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "8c27bbf2ab00a453817fad4f2e63af9743550ce9099d6c59152aa3f120b2d9ab",
+        "candidate": "8c27bbf2ab00a453817fad4f2e63af9743550ce9099d6c59152aa3f120b2d9ab"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "rack-service",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "615bac374e7a4fa2b3adfa8470776316cf322f3e319cf304ea19d3a547e6ec27",
+        "candidate": "615bac374e7a4fa2b3adfa8470776316cf322f3e319cf304ea19d3a547e6ec27"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "cooling-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "1cf96a94db3d51cc7a5751aa17ca0096347a773df371ab16ad46d305d52a4f6b",
+        "candidate": "1cf96a94db3d51cc7a5751aa17ca0096347a773df371ab16ad46d305d52a4f6b"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "neutral",
+        "changed": 71,
+        "maximum": 1,
+        "width": 680,
+        "height": 510,
+        "parent": "8caac8c4a69cd86bdef9022e602fb826fe5623f336e42cbeea40f3142f3f27fd",
+        "candidate": "9a33cae4890c79e1ab71d9f5a032388c4b1a5191746ad36a0e01bdf0db469e78"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "air-path",
+        "changed": 241,
+        "maximum": 1,
+        "width": 680,
+        "height": 510,
+        "parent": "1e988837c02f5281645b2779c3e33e40978428ddcc80dc4d7b0ec7b7c0cdbcca",
+        "candidate": "9b675be6ea448945d399afa19a1a86ea72d1ce5c331729b417470f692c3b0f1a"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "rack-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 680,
+        "height": 510,
+        "parent": "68f6310315b3a6c05cadeb70243fa4f5740b50f9c42cbc4d2825aae490a848da",
+        "candidate": "68f6310315b3a6c05cadeb70243fa4f5740b50f9c42cbc4d2825aae490a848da"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "rack-service",
+        "changed": 0,
+        "maximum": 0,
+        "width": 680,
+        "height": 510,
+        "parent": "81eb6acaad125041de075b4e0f5f5f766ebf05d39f35be6b500b302ad8d88818",
+        "candidate": "81eb6acaad125041de075b4e0f5f5f766ebf05d39f35be6b500b302ad8d88818"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "cooling-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 680,
+        "height": 510,
+        "parent": "205c38b9782b3e2b362e3831617ff8b8c69654f802dfc3ba75ca0ee40df7ab32",
+        "candidate": "205c38b9782b3e2b362e3831617ff8b8c69654f802dfc3ba75ca0ee40df7ab32"
+      }
+    ]
+  },
+  {
+    "source": "build/qa/cinematic-facility-v13/native-02",
+    "verdict": "rejected",
+    "parent": "95e5b6394da9183cdc57d00992407ffec4fd6d55d1674ffd9bb8d13b6955658f",
+    "candidate": "7e3d1d94e86e03cb3bfff20d4b5b7dc6269bfa2293c4f1bdeb9dfeb31dd3ed5d",
+    "bundle": "5f10a2250d42b8fd438d669ed5ab027028dfa88922c091ccec0788875df5df0c",
+    "browser": "158.0.8127.109",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+    "frames": [
+      {
+        "profile": "desktop-poster",
+        "pose": "neutral",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "727a3477b82e1e029881a5bc49a10c49e1602847256726822176ca5650dbab48",
+        "candidate": "727a3477b82e1e029881a5bc49a10c49e1602847256726822176ca5650dbab48"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "air-path",
+        "changed": 71,
+        "maximum": 2,
+        "width": 1360,
+        "height": 800,
+        "parent": "739c0b5050c27d2fec033640d8a819fcb0f105316540333a196b1ee4a48587bc",
+        "candidate": "f0f7dc31a547a0a0af6e0f78c4956b970cb1ab0184e7dc38d0299a15b0bb7f50"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "rack-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "8c27bbf2ab00a453817fad4f2e63af9743550ce9099d6c59152aa3f120b2d9ab",
+        "candidate": "8c27bbf2ab00a453817fad4f2e63af9743550ce9099d6c59152aa3f120b2d9ab"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "rack-service",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "615bac374e7a4fa2b3adfa8470776316cf322f3e319cf304ea19d3a547e6ec27",
+        "candidate": "615bac374e7a4fa2b3adfa8470776316cf322f3e319cf304ea19d3a547e6ec27"
+      },
+      {
+        "profile": "desktop-poster",
+        "pose": "cooling-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 1360,
+        "height": 800,
+        "parent": "1cf96a94db3d51cc7a5751aa17ca0096347a773df371ab16ad46d305d52a4f6b",
+        "candidate": "1cf96a94db3d51cc7a5751aa17ca0096347a773df371ab16ad46d305d52a4f6b"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "neutral",
+        "changed": 71,
+        "maximum": 1,
+        "width": 680,
+        "height": 510,
+        "parent": "8caac8c4a69cd86bdef9022e602fb826fe5623f336e42cbeea40f3142f3f27fd",
+        "candidate": "9a33cae4890c79e1ab71d9f5a032388c4b1a5191746ad36a0e01bdf0db469e78"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "air-path",
+        "changed": 241,
+        "maximum": 1,
+        "width": 680,
+        "height": 510,
+        "parent": "1e988837c02f5281645b2779c3e33e40978428ddcc80dc4d7b0ec7b7c0cdbcca",
+        "candidate": "9b675be6ea448945d399afa19a1a86ea72d1ce5c331729b417470f692c3b0f1a"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "rack-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 680,
+        "height": 510,
+        "parent": "68f6310315b3a6c05cadeb70243fa4f5740b50f9c42cbc4d2825aae490a848da",
+        "candidate": "68f6310315b3a6c05cadeb70243fa4f5740b50f9c42cbc4d2825aae490a848da"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "rack-service",
+        "changed": 0,
+        "maximum": 0,
+        "width": 680,
+        "height": 510,
+        "parent": "81eb6acaad125041de075b4e0f5f5f766ebf05d39f35be6b500b302ad8d88818",
+        "candidate": "81eb6acaad125041de075b4e0f5f5f766ebf05d39f35be6b500b302ad8d88818"
+      },
+      {
+        "profile": "mobile-native",
+        "pose": "cooling-closed",
+        "changed": 0,
+        "maximum": 0,
+        "width": 680,
+        "height": 510,
+        "parent": "205c38b9782b3e2b362e3831617ff8b8c69654f802dfc3ba75ca0ee40df7ab32",
+        "candidate": "205c38b9782b3e2b362e3831617ff8b8c69654f802dfc3ba75ca0ee40df7ab32"
+      }
+    ]
+  }
+]

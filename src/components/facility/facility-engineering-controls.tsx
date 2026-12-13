@@ -81,7 +81,7 @@ export function FacilityEngineeringControls(props: Props) {
       <p className="facility-assembly-scope">The tray travels 180 mm on its rails. Its service connection is disconnected during extension. The cutaway removes the side panel for inspection.</p>
 
     </>}
-    {rackMotion && serviceDetail && <RackServiceControls activeView={activeView} requestedView={assetPhase === "failed" ? activeView : requestedView} busy={busy} ready={ready} journey={props.rackJourney} onView={onView}>{anatomy}{assemblies}</RackServiceControls>}
+    {rackMotion && serviceDetail && <RackServiceControls inspectionLight={assetPhase === "ready" && Boolean(props.release.specimens?.rack?.profile?.surfaces?.inspectionLight)} activeView={activeView} requestedView={assetPhase === "failed" ? activeView : requestedView} busy={busy} ready={ready} journey={props.rackJourney} onView={onView}>{anatomy}{assemblies}</RackServiceControls>}
     <div className="facility-engineering-tools">
       {activeSpecimen && <button type="button" className="facility-action" onClick={() => props.onReturn ? props.onReturn() : onView({ kind: "overview" })}>Return to facility</button>}
       <button type="button" className="facility-action" aria-expanded={props.expanded} onClick={props.onExpand}>{props.expanded ? "Compact model" : "Expand model"}</button>

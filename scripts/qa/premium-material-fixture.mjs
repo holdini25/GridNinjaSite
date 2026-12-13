@@ -98,6 +98,7 @@ window.captureAssetMaterial = async ({ kind, pose, mode, dpr, cssSize = [1020, 6
   const view = kind === "overview" ? { kind: "overview" } : pose === "service-connection" ? { kind: "specimen", specimen: kind, pose: "service", rack: { door: "open", tray: "extended", cutaway: true }, detail: "service-connection" } : { kind: "specimen", specimen: kind, pose }
   applySpecimenPose(model, view)
   camera = createCameraForFrame(inspectionCamera(model, view, width, height, width < 640))
+  model.engineering?.inspection?.sample(pose === "service-connection" && mode === "final", undefined, 1)
   if (mode !== "final") diagnosticMaterials(mode)
   renderer.render(scene, camera)
   const gl = renderer.getContext()

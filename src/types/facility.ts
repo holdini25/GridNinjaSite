@@ -93,14 +93,22 @@ export type FacilitySpecimenMetadata = {
 }
 export type FacilitySceneMetadata = { topology?: FacilityTopology; specimen?: FacilitySpecimenMetadata }
 export type FacilityQuality = "still" | "economy" | "balanced" | "high"
+export type InspectionLight = {
+  version: 1
+  attribute: "_GN_INSPECT"
+  /** One shared scale for the three baked, linear irradiance fields. */
+  normalization: number
+  gain: number
+  maxDirectionalMix: number
+}
 export type FacilitySurfaceProfile = {
   version: 1
-  pipeline: "pbr-semantic-v2"
   uvSet: 0
   maxTextureBytes: 3145728
   /** Optional opt-in preserves the appearance of frozen releases. */
   equipmentEdge?: { version: 1; viewDirection: "projection-correct"; exponent: number; intensity: number }
-}
+} & ({ pipeline: "pbr-semantic-v2"; inspectionLight?: never } |
+     { pipeline: "pbr-semantic-inspection-v1"; inspectionLight: InspectionLight })
 export type FacilityRenderProfile = {
   camera: [number, number, number]
   target: [number, number, number]

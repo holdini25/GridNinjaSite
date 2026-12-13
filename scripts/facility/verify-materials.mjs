@@ -9,7 +9,7 @@ import sharp from "sharp"
 import { profileSchema } from "../../src/lib/facility/manifest-schema.mjs"
 
 const sha256 = value => createHash("sha256").update(value).digest("hex")
-const sourceFiles = ["src/lib/facility/engineering-materials.ts", "tests/support/facility-material-fixtures.mjs", "scripts/facility/verify-materials.mjs", "tests/unit/facility/fixtures/ecosystem-topology.json", "src/lib/facility/manifest-schema.mjs"]
+const sourceFiles = ["src/lib/facility/engineering-materials.ts", "tests/support/facility-material-fixtures.mjs", "scripts/facility/verify-materials.mjs", "tests/unit/facility/fixtures/ecosystem-topology.json", "src/lib/facility/manifest-schema.mjs", "src/lib/facility/inspection-light.ts"]
 
 /** V5's exported appearance contract, deliberately independent of Blender's
  * current palette. A valid shader fixture cannot detect an exporter losing the
@@ -130,10 +130,11 @@ export async function verifyV5MaterialAsset(bytes, filename, approvedManifest) {
 /** Local, exact-allowlist test server. Nothing is added to the application routes. */
 export async function createMaterialHarness() {
   const sources = await Promise.all(sourceFiles.map(file => readFile(file)))
-  const shader = ts.transpileModule(sources[0].toString(), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText
+  const transpile = source => ts.transpileModule(source.toString(), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText
   const resources = new Map([
     ["/", { type: "text/html", body: '<!doctype html><meta charset="utf-8"><title>Facility material verification</title><style>body{margin:0;background:#000}canvas{display:block}</style><script type="importmap">{"imports":{"three":"/three.module.js"}}</script><script type="module" src="/fixtures.js"></script>' }],
-    ["/engineering-materials.js", { type: "text/javascript", body: shader }],
+    ["/engineering-materials.js", { type: "text/javascript", body: transpile(sources[0]) }],
+    ["/inspection-light", { type: "text/javascript", body: transpile(sources[5]) }],
     ["/v6-topology.json", { type: "application/json", body: sources[3] }],
     ["/fixtures.js", { type: "text/javascript", body: sources[1] }],
     ["/three.module.js", { type: "text/javascript", body: await readFile("node_modules/three/build/three.module.js") }],

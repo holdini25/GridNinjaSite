@@ -1,4 +1,5 @@
 import type { FacilitySpecimenKind, FacilitySurfaceProfile } from "@/types/facility"
+import { validateInspectionField } from "./inspection-field.mjs"
 
 export const SURFACE_ROLES = ["powder-coat", "bare-metal", "polymer", "rubber", "copper", "grille", "platform", "label", "indicator"] as const
 export function isSurfaceRole(value: unknown): value is typeof SURFACE_ROLES[number] { return typeof value === "string" && (SURFACE_ROLES as readonly string[]).includes(value) }
@@ -16,9 +17,10 @@ function index(value: unknown, length: number): number {
 /** Read bounded PNG headers before GLTFLoader can allocate decoded image storage.
  * Full PNG decoding/CRC validation remains the browser decoder's responsibility. */
 export function preflightSurfaceContract(document: Record<string, unknown>, binary: Uint8Array | undefined, profile: FacilitySurfaceProfile, specimen?: FacilitySpecimenKind) {
-  if (profile.version !== 1 || profile.pipeline !== "pbr-semantic-v2" || profile.uvSet !== 0 || profile.maxTextureBytes !== 3145728) throw new Error("surface_profile")
+  if (profile.version !== 1 || (profile.pipeline !== "pbr-semantic-v2" && profile.pipeline !== "pbr-semantic-inspection-v1") || profile.uvSet !== 0 || profile.maxTextureBytes !== 3145728) throw new Error("surface_profile")
   const images = document.images, textures = document.textures, views = document.bufferViews, materials = document.materials
   if (!binary || !Array.isArray(images) || images.length < 2 || images.length > 3 || !Array.isArray(textures) || textures.length < 2 || textures.length > 3 || !Array.isArray(views) || !Array.isArray(materials)) throw new Error("surface_resources")
+  validateInspectionField(document, binary, profile, specimen)
   let allocation = 0
   const sizes = images.map(image => {
     if (!record(image) || image.mimeType !== "image/png") throw new Error("surface_image_format")
