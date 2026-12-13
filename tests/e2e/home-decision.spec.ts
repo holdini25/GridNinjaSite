@@ -8,6 +8,11 @@ async function checkCase(page: Page, id: string, request: number, outcome: strin
   await expect(decision.getByRole("status")).toContainText(outcome)
   await expect(decision.locator(".gn-case-basis a")).toHaveAttribute("href", `/evidence/assessments/${record}`)
   await expect(decision.locator(".gn-case-links a").nth(1)).toHaveAttribute("href", `/downloads/assessment/${record}/pdf`)
+  const navigation = page.locator("a[data-sample-brief]")
+  await expect(navigation).toHaveCount(3)
+  for (const link of await navigation.all()) {
+    await expect(link).toHaveAttribute("href", id === "b" ? "/demo#decision-brief" : `/demo?scenario=${id}&version=1.0.0&perspective=business#decision-brief`)
+  }
   await expect(page.locator(".gn-home-secondary-button")).toHaveAttribute("href", `/demo?scenario=${id}&version=1.0.0&perspective=business#decision-brief`)
   await expect(page.locator(".gn-home-figure-inspect")).toHaveAttribute("href", `/demo?scenario=${id}&version=1.0.0&perspective=business&activate=1#facility-construction`)
   await expect(decision.getByTestId("capacity-scale")).toHaveCount(id === "d" ? 0 : 1)
@@ -78,6 +83,12 @@ test("the complete modeled result fits the laptop opening and remains readable w
       return rect.left < -1 || rect.right > innerWidth + 1 || node.scrollWidth > node.clientWidth + 1
     }).map(node => node.textContent))
   expect(outside).toEqual([])
+  const status = await page.locator(".cinematic-status").boundingBox()
+  expect(status).toBeTruthy()
+  for (const selector of [".cinematic-toggle", ".gn-home-figure-inspect"]) {
+    const control = await page.locator(selector).boundingBox()
+    expect(control?.y).toBeGreaterThanOrEqual(status!.y + status!.height - 1)
+  }
 })
 
 test("a refused history change leaves the published selection and links intact", async ({ page }) => {
@@ -90,4 +101,29 @@ test("a refused history change leaves the published selection and links intact",
   await expect(page.getByRole("radio", { name: "6.5 MW" })).toBeChecked()
   await expect(page.locator("#decision-brief").getByRole("status")).toContainText("could not be changed")
   await expect(page.locator(".gn-case-basis a")).toHaveAttribute("href", "/evidence/assessments/demo-01-c/v1.0.0")
+})
+
+test("changing the request after Back uses the conditions from that history entry", async ({ page }) => {
+  await page.goto("/")
+  const request = page.getByRole("combobox", { name: "Request" })
+  await page.getByRole("radio", { name: "6.5 MW" }).check()
+  await request.selectOption("a")
+  await page.getByRole("radio", { name: "Missing" }).check()
+  await request.selectOption("b")
+  await checkCase(page, "c", 7, "REJECT")
+
+  await page.goBack()
+  await checkCase(page, "d", 5, "NO-PROOF")
+  await page.goBack()
+  await checkCase(page, "a", 5, "ALLOW")
+  await page.goBack()
+  await checkCase(page, "c", 7, "REJECT")
+
+  // This earlier 7 MW entry predates the missing cooling records.
+  await request.selectOption("a")
+  await checkCase(page, "a", 5, "ALLOW")
+  await page.goBack()
+  await checkCase(page, "c", 7, "REJECT")
+  await page.goForward()
+  await checkCase(page, "a", 5, "ALLOW")
 })

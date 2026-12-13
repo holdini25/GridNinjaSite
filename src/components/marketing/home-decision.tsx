@@ -1,8 +1,6 @@
 "use client"
 
-import { useRef } from "react"
 import { CapacityScale } from "@/components/assessment/capacity-scale"
-import type { AssessmentScenario } from "@/types/assessment"
 import { useHomeSelection } from "./home-selection"
 
 const cases = {
@@ -11,17 +9,13 @@ const cases = {
 } as const
 
 function ExampleControls() {
-  const { current, examples, select } = useHomeSelection()
+  const { current, examples, choices, select } = useHomeSelection()
   const group = current.scenario === "a" || current.scenario === "d" ? "a" : "b"
-  const previous = useRef<Record<"a" | "b", AssessmentScenario>>({ a: "a", b: "b" })
   const options = cases[group]
   return <>
     <div className="gn-case-controls">
       <label>Request
-        <select value={group} onChange={event => {
-          previous.current[group] = current.scenario
-          select(previous.current[event.target.value === "a" ? "a" : "b"])
-        }}>
+        <select value={group} onChange={event => select(choices[event.target.value === "a" ? "a" : "b"])}>
           {(["b", "a"] as const).map(id => <option key={id} value={id}>{examples[id].requestMW} MW</option>)}
         </select>
       </label>

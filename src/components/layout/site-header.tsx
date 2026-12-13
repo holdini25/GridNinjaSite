@@ -176,7 +176,7 @@ function DesktopNavigation() {
           return (
             <a
               key={item.href}
-              href={item.href}
+              href={item.href} data-sample-brief={item.href === "/demo#decision-brief" || undefined}
               data-nav-direct
               data-nav-active="false"
               suppressHydrationWarning
@@ -270,7 +270,7 @@ function MobileNavigation() {
               return (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={item.href} data-sample-brief={item.href === "/demo#decision-brief" || undefined}
                   data-nav-direct
                   data-nav-active="false"
               suppressHydrationWarning

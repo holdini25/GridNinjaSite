@@ -7,7 +7,19 @@ import type { CapacityDecision } from "@/lib/assessment/capacity-decision"
 import type { AssessmentScenario } from "@/types/assessment"
 
 type Examples = Record<AssessmentScenario, CapacityDecision>
-type Selection = { current: CapacityDecision; examples: Examples; select: (id: AssessmentScenario) => void; notice: string }
+type Choices = { a: "a" | "d"; b: "b" | "c" }
+type Selection = { current: CapacityDecision; examples: Examples; choices: Choices; select: (id: AssessmentScenario) => void; notice: string }
+
+// A history entry owns both request conditions. Validate the inactive pair
+// separately so an old or malformed entry cannot switch the requested MW.
+function selectionFor(scenario: AssessmentScenario, saved?: Partial<Choices>) {
+  const choices: Choices = scenario === "a" || scenario === "d"
+    ? { a: scenario, b: saved?.b === "c" ? "c" : "b" }
+    : { a: saved?.a === "d" ? "d" : "a", b: scenario }
+  return { scenario, choices }
+}
+
+const initialSelection = selectionFor(DEFAULT_ASSESSMENT_SCENARIO)
 
 const HomeContext = createContext<Selection | null>(null)
 
@@ -18,12 +30,16 @@ export function useHomeSelection() {
 }
 
 export function HomeSelection({ examples, children }: { examples: Examples; children: ReactNode }) {
-  const [scenario, setScenario] = useState<AssessmentScenario>(DEFAULT_ASSESSMENT_SCENARIO)
+  const [{ scenario, choices }, setSelection] = useState(initialSelection)
   const [notice, setNotice] = useState("")
+  const sample = examples[scenario].sample
   useEffect(() => {
     function restore() {
-      const id = window.history.state?.gridNinjaExample
-      setScenario(typeof id === "string" && Object.hasOwn(examples, id) ? id as AssessmentScenario : DEFAULT_ASSESSMENT_SCENARIO)
+      const entry = window.history.state
+      const id = entry?.gridNinjaExample
+      setSelection(typeof id === "string" && Object.hasOwn(examples, id)
+        ? selectionFor(id as AssessmentScenario, entry.gridNinjaChoices)
+        : initialSelection)
       setNotice("")
     }
     restore()
@@ -31,19 +47,34 @@ export function HomeSelection({ examples, children }: { examples: Examples; chil
     return () => window.removeEventListener("popstate", restore)
   }, [examples])
 
+  useEffect(() => {
+    if (scenario === DEFAULT_ASSESSMENT_SCENARIO) return
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-sample-brief]"), link => {
+      const original = link.getAttribute("href")
+      link.setAttribute("href", sample)
+      return { link, original }
+    })
+    return () => {
+      for (const { link, original } of links) {
+        if (original === null) link.removeAttribute("href")
+        else link.setAttribute("href", original)
+      }
+    }
+  }, [sample, scenario])
+
   function select(id: AssessmentScenario) {
     if (scenario === id) return
+    const next = selectionFor(id, choices)
     try {
-      // Keep the marketing URL canonical and preserve browser back/forward.
-      window.history.pushState({ gridNinjaExample: id }, "", window.location.href)
+      window.history.pushState({ gridNinjaExample: id, gridNinjaChoices: next.choices }, "")
     } catch {
       setNotice("The example could not be changed. Try the sample decision brief.")
       return
     }
     setNotice("")
-    setScenario(id)
+    setSelection(next)
   }
-  return <HomeContext.Provider value={{ current: examples[scenario], examples, select, notice }}>{children}</HomeContext.Provider>
+  return <HomeContext.Provider value={{ current: examples[scenario], examples, choices, select, notice }}>{children}</HomeContext.Provider>
 }
 
 export function HomeRequest() {
