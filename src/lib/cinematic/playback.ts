@@ -96,16 +96,23 @@ export function createCinematicPlayback({ video, poster, stage, release, onState
       else fail("decode")
     })
   }
+  // A phone can spend minutes in the evidence disclosure before the poster
+  // approaches the viewport. A deferred image has no decode deadline until
+  // it loads (including a cache hit) or the stage actually becomes visible.
+  const stageVisibility = (inView: boolean) => {
+    visible = inView
+    if (posterGeneration === 0 && (visible || poster.complete)) decodePoster()
+    advance()
+  }
   const sampleVisibility = () => {
     const rect = stage.getBoundingClientRect()
     const width = Math.max(0, Math.min(innerWidth, rect.right) - Math.max(0, rect.left))
     const height = Math.max(0, Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top))
-    visible = rect.width > 0 && rect.height > 0 && width * height / (rect.width * rect.height) >= .25
-    advance()
+    stageVisibility(rect.width > 0 && rect.height > 0 && width * height / (rect.width * rect.height) >= .25)
   }
   const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
     const entry = entries.at(-1)
-    if (entry) { visible = entry.isIntersecting && entry.intersectionRatio >= .25; advance() }
+    if (entry) stageVisibility(entry.isIntersecting && entry.intersectionRatio >= .25)
   }, { threshold: [0, .25] })
   observer?.observe(stage)
   const clearPosterDeadline = () => { if (posterDeadline) clearTimeout(posterDeadline); posterDeadline = null }
@@ -180,7 +187,7 @@ export function createCinematicPlayback({ video, poster, stage, release, onState
   document.addEventListener("visibilitychange", sampleVisibility)
   window.addEventListener("resize", sampleVisibility)
   if (!observer) window.addEventListener("scroll", sampleVisibility, { passive: true })
-  queueMicrotask(() => { if (!disposed) { sampleVisibility(); decodePoster() } })
+  queueMicrotask(() => { if (!disposed) sampleVisibility() })
   return {
     play() { if (failure) { retry(); return }; userPaused = false; intentionalPlay = true; advance() },
     pause() { if (failure) { video.pause(); return }; userPaused = true; intentionalPlay = false; suspend("paused", "user") },
