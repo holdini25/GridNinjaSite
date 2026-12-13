@@ -16,7 +16,7 @@ const parse = (markup: string) => new DOMParser().parseFromString(markup, "text/
 describe("bounded buyer journey", () => {
   it("places evidence and scope before the complete civic mission, preserving anchors", async () => {
     const document = parse(renderToStaticMarkup(await HomePage()))
-    const sections = [...document.querySelector(".gn-home")!.children]
+    const sections = [...document.querySelectorAll(".gn-home > *, .gn-home-hero #decision-brief")]
     expect(sections.map(section => section.id || section.className)).toEqual([
       "gn-home-hero", "decision-brief", "assessment-process", "solutions", "evidence", "gn-home-section gn-home-mechanism", "shared-infrastructure", "gn-home-section gn-home-research", "gn-home-invitation",
     ])

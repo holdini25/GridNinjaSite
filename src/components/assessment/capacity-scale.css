@@ -1,0 +1,16 @@
+.gn-scale { position: relative; color: var(--gn-heading); font-variant-numeric: tabular-nums; }
+.gn-scale-track { display: flex; height: 16px; background: #42474a; mask: linear-gradient(to right,#000 0 calc(100% - 1.5px),transparent 0) 0 0 / calc(100% / 70) 100% repeat-x; }
+.gn-scale-track span { background: currentColor; }
+.gn-scale-track .gn-scale-gap { background: var(--gn-copper,var(--gn-orange)); }
+.gn-scale-track .gn-scale-room { background: #89b5bf; }
+.gn-scale-request, .gn-scale-minimum { position: absolute; height: 26px; width: 3px; top: -5px; background: currentColor; box-shadow: 0 0 0 2px var(--gn-surface); }
+.gn-scale-minimum::before { content: ""; position: absolute; top: -5px; left: -4px; border-inline: 5px solid transparent; border-top: 5px solid currentColor; }
+.gn-scale-axis { display: flex; margin-top: 5px; justify-content: space-between; color: var(--gn-support); font: .6875rem/1.4 var(--font-mono); }
+.gn-scale-axis span { flex: 1; }
+.gn-scale-axis span:last-child { flex: none; width: 0; display: flex; justify-content: flex-end; white-space: nowrap; }
+@media (max-width: 639px) { .gn-scale-track { mask-size: calc(100% / 70) 100%; mask-image: linear-gradient(to right,black 0 calc(100% - 1px),transparent 0); } }
+@media (forced-colors: active) {
+  .gn-scale-track { forced-color-adjust: none; background: GrayText; color: CanvasText; }
+  .gn-scale-track .gn-scale-gap, .gn-scale-track .gn-scale-room { background: Highlight; }
+  .gn-scale i { forced-color-adjust: none; color: CanvasText; box-shadow: 0 0 0 2px Canvas; }
+}

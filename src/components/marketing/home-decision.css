@@ -1,0 +1,78 @@
+.gn-decision-band { grid-column: 1 / -1; grid-row: 2; min-width: 0; padding-block: 22px 24px; scroll-margin-top: var(--anchor-offset); background: var(--gn-surface); border-top: 1px solid var(--gn-divider); }
+.gn-case-bar, .gn-case-controls, .gn-case-controls > label, .gn-case-controls fieldset, .gn-case-choice { display: flex; align-items: center; flex-wrap: wrap; }
+.gn-case-bar { justify-content: space-between; gap: 12px; }
+.gn-decision-band .gn-case-bar h2, .gn-case-answer p, .gn-case-reading dt { font: 500 .75rem/1.45 var(--font-mono); text-transform: uppercase; letter-spacing: .065em; color: var(--gn-support); }
+.gn-decision-band .gn-case-bar h2 { color: var(--gn-heading); }
+.gn-case-bar h2 span { color: var(--gn-support); }
+.gn-case-controls { font-size: .875rem; gap: 12px 28px; }
+.gn-case-controls > label, .gn-case-controls fieldset { gap: 10px; }
+.gn-case-controls select, .gn-case-choice { border: 1px solid var(--gn-control-edge); background: var(--gn-canvas); border-radius: 6px; color: var(--gn-heading); }
+.gn-case-controls select { min-height: 46px; padding-inline: 12px; cursor: pointer; }
+.gn-case-choice label { display: grid; position: relative; }
+.gn-case-choice input { position: absolute; inset: 0; height: 100%; width: 100%; opacity: 0; cursor: pointer; }
+.gn-case-choice label span { display: grid; place-items: center; min-height: 44px; border-radius: 5px; padding-inline: 16px; font-weight: 500; color: var(--gn-support); transition: background-color 140ms, color 140ms; }
+.gn-case-choice label:hover span { color: var(--gn-heading); }
+.gn-case-choice input:checked + span { color: var(--gn-heading); background: #34393d; box-shadow: inset 0 -2px var(--gn-copper); }
+.gn-case-choice input:focus-visible + span, .gn-case-controls select:focus-visible, .gn-case-review summary:focus-visible { outline: 2px solid var(--gn-heading); outline-offset: 4px; }
+.gn-home-decision { margin-top: 22px; font-variant-numeric: tabular-nums; }
+.gn-case-reading { display: grid; grid-template-columns: minmax(0,1.9fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.gn-case-reading dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.gn-case-reading dd { margin-top: 4px; color: var(--gn-heading); font-size: clamp(1.5rem,3.35vw,3rem); font-weight: 500; line-height: 1.12; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.gn-home-decision[data-scenario="a"] dl > div:last-child dd { color: #98cbd4; }
+.gn-home-decision:is([data-scenario="b"],[data-scenario="c"]) dl > div:last-child dd { color: var(--gn-copper); }
+.gn-home .gn-case-answer p { font-size: .75rem; line-height: 1.45; }
+.gn-case-answer strong { color: var(--gn-copper); font-weight: 500; }
+.gn-home-decision[data-scenario="d"] .gn-case-answer strong { color: var(--gn-no-proof); }
+.gn-home .gn-case-answer h3 { margin-top: 6px; font-size: clamp(1rem,1.44vw,1.375rem); letter-spacing: -.022em; line-height: 1.25; }
+.gn-home-decision .gn-scale { margin-top: 22px; }
+.gn-case-basis, .gn-case-links, .gn-decision-band noscript nav { display: flex; gap: 4px 24px; flex-wrap: wrap; align-items: center; }
+.gn-case-basis { margin-top: 6px; }
+.gn-case-basis a, .gn-case-review summary, .gn-case-links a { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; font-size: .875rem; color: var(--gn-heading); text-underline-offset: 5px; text-decoration: underline; text-decoration-color: var(--gn-control-edge); }
+.gn-case-basis a { font: .75rem/1.5 var(--font-mono); }
+.gn-case-basis a:hover, .gn-case-links a:hover { text-decoration-color: var(--gn-orange); }
+.gn-home .gn-case-basis p, .gn-home .gn-case-limit { font-size: .8125rem; line-height: 1.55; color: var(--gn-support); }
+.gn-case-review { position: relative; }
+.gn-case-review summary { position: absolute; top: -54px; right: 0; list-style: none; text-decoration: none; cursor: pointer; }
+.gn-case-review summary::-webkit-details-marker { display: none; }
+.gn-case-review summary span { font-size: 1.375rem; color: var(--gn-copper); }
+.gn-case-review[open] summary span { transform: rotate(45deg); }
+.gn-case-review > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px 48px; border-top: 1px solid var(--gn-divider); margin-top: 12px; padding-block: 28px; }
+.gn-case-review > div p { margin-top: 12px; }
+.gn-case-links { margin-top: 12px; }
+.gn-home .gn-case-error { color: var(--gn-reject); }
+@media (min-width: 1120px) {
+  .gn-case-basis, .gn-home .gn-case-limit { padding-right: 205px; }
+}
+@media (min-width: 1120px) and (max-height: 835px) {
+  .gn-decision-band { padding-block: 12px 18px; }
+  .gn-home-decision { margin-top: 10px; }
+  .gn-home-decision .gn-scale { margin-top: 14px; }
+  .gn-case-basis { margin-top: 0; }
+}
+@media (max-width: 1119px) {
+  .gn-case-review summary { position: static; margin-top: 8px; }
+  .gn-case-controls { gap: 12px; }
+  .gn-case-reading dt { font-size: .6875rem; }
+}
+@media (max-width: 819px) {
+  .gn-decision-band { padding-block: 20px; }
+  .gn-case-bar { display: grid; }
+  .gn-case-reading, .gn-case-review > div { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .gn-case-controls > label, .gn-case-controls fieldset { align-items: start; flex-direction: column; gap: 4px; }
+  .gn-case-controls { gap: 12px; font-size: .8125rem; }
+  .gn-case-reading dd { font-size: clamp(1.25rem,5.85vw,2rem); }
+  .gn-case-reading dt { text-transform: none; letter-spacing: 0; font: .8125rem/1.4 var(--font-sans); }
+  .gn-case-reading dl { grid-template-rows: auto auto; gap: 0 8px; }
+  .gn-case-reading dl > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .gn-case-choice label span { padding-inline: 12px; }
+  .gn-case-basis { gap: 0; display: block; }
+  .gn-home .gn-case-limit { margin-top: 6px; }
+}
+@media (max-width: 374px) {
+  .gn-case-controls { gap: 8px; }
+  .gn-home-decision[data-scenario="d"] dd { font-size: 1.125rem; }
+  .gn-case-choice label span, .gn-case-controls select { padding-inline: 8px; }
+}
+@media (scripting: none) { .gn-case-controls { display: none; } }
+@media (forced-colors: active) { .gn-case-choice input:checked + span { outline: 2px solid Highlight; outline-offset: -4px; } }
+@media (prefers-reduced-motion: reduce) { .gn-case-choice label span { transition: none; } }

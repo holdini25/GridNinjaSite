@@ -6,7 +6,7 @@
   --gn-orange: #ff9f1a; --gn-orange-hover: #ffb44d; --gn-orange-pressed: #e98b0c;
   --gn-control-edge: #7b858e; --gn-divider: #2a3035;
   --gn-allow: #83d8ad; --gn-repair: #e2c168; --gn-reject: #ff8f91; --gn-no-proof: #afc2d6; --gn-proof-cyan: #61e4ff;
-  --gn-paper: #e8edf1; --gn-paper-ink: #1a2026; --gn-paper-secondary: #485662; --gn-paper-orange: #86420b; --gn-media-matte: #010101;
+  --gn-paper: #f1f1ed; --gn-paper-ink: #1a2026; --gn-paper-secondary: #485662; --gn-paper-orange: #86420b; --gn-media-matte: #010101;
   --gn-radius-button: 6px; --gn-radius-card: 8px;
   --gn-space-0: 0; --gn-space-4: 4px; --gn-space-6: 6px; --gn-space-8: 8px; --gn-space-12: 12px; --gn-space-16: 16px; --gn-space-20: 20px; --gn-space-24: 24px; --gn-space-32: 32px; --gn-space-40: 40px; --gn-space-48: 48px; --gn-space-56: 56px; --gn-space-64: 64px; --gn-space-80: 80px; --gn-space-96: 96px; --gn-space-128: 128px;
   --gn-page-inset: 48px; --gn-section-space: 96px;
@@ -44,3 +44,9 @@
   .gn-breadcrumbs + .gn-premium-hero { margin-top: 40px; }
 }
 @media (max-width: 359px) { :root { --gn-page-inset: 16px; } .gn-premium-hero h1 { font-size: 2.125rem; line-height: 1.12; } }
+
+/* Once the focus trap is active the drawer owns the entire header area.
+   The native details toggle stays reachable without scripting. */
+#mobile-site-navigation[aria-modal="true"],
+[data-mobile-menu]:has([aria-modal="true"]) > div[aria-hidden="true"] { top: 0; }
+#site-header:has(#mobile-site-navigation[aria-modal="true"]) > div > [data-gn-logo-trigger] { visibility: hidden; }

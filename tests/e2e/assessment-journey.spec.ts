@@ -2,7 +2,7 @@ import { expect, test } from "./support/client-health"
 
 test("homepage advances the worked decision and offer while preserving the complete civic chapter", async ({ page, clientHealth }) => {
   await page.goto("/")
-  const order = await page.locator(".gn-home").evaluate(home => [...home.children].map(section => section.id || section.className))
+  const order = await page.locator(".gn-home").evaluate(home => [...home.querySelectorAll(":scope > *, .gn-home-hero #decision-brief")].map(section => section.id || section.className))
   expect(order).toEqual(["gn-home-hero", "decision-brief", "assessment-process", "solutions", "evidence", "gn-home-section gn-home-mechanism", "shared-infrastructure", "gn-home-section gn-home-research", "gn-home-invitation"])
   await expect(page.locator("#shared-infrastructure .gn-civic-responsibilities li")).toHaveCount(3)
   await expect(page.locator("#shared-infrastructure [data-civic-release]")).toHaveAttribute("data-civic-release", "civic-v2")

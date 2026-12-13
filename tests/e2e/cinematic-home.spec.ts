@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 import registry from "../../src/content/cinematic-releases/registry.json"
 import { readCinematicDirectory } from "../../src/lib/cinematic/files.mjs"
+import { selectedCinematicReleaseId } from "../../src/lib/cinematic/selection.mjs"
 
 // CI explicitly enables this suite against the registered cinematic release.
 // Other runs must opt in; a skipped run is not animation evidence.
@@ -11,7 +12,7 @@ test("cinematic home preserves the offer and evidence without loading a Three vi
   const models: string[] = []
   page.on("request", request => { if (new URL(request.url()).pathname.endsWith(".glb")) models.push(request.url()) })
   await page.goto("/")
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Understand your capacity\.\s*Know the limits\./)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Can you commit another 7 MW\?/)
   const hero = page.locator(".gn-home-hero")
   await expect(hero.getByRole("link", { name: /Scope an assessment/ })).toHaveAttribute("href", /\/assessment/)
   await expect(hero.getByRole("link", { name: /See a sample decision brief/ })).toHaveAttribute("href", /\/demo.*#decision-brief/)
@@ -97,7 +98,7 @@ test("homepage content reflows at 320px and exposes accessible controls and cont
 })
 
 test("cinematic media delivers exact ranges and revalidates before slicing", async ({ request }) => {
-  const release = process.env.CINEMATIC_ASSET_RELEASE ?? "cinematic-v1"
+  const release = selectedCinematicReleaseId()
   const entry = registry.find(item => item.release === release && item.status === "available")
   if (!entry) throw new Error(`Missing approved cinematic release: ${release}`)
   const { manifest, artifacts } = await readCinematicDirectory(`src/content/cinematic-releases/${entry.release}`, entry.release, entry.manifestSha256)
