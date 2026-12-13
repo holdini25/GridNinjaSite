@@ -5,7 +5,7 @@ import { AssessmentCapacityComparison } from "@/components/assessment/assessment
 /** A readable excerpt of the authoritative record, not a new assessment. */
 export function DecisionBriefPreview({ record }: { record: AssessmentRecord }) {
   const view = selectAssessment(record)
-  return <article className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface [overflow-wrap:anywhere]" aria-label={`Decision brief preview, fixture ${record.scenario.toUpperCase()}`}>
+  return <article className="gn-reading-room min-w-0 overflow-hidden rounded-sm border border-border [overflow-wrap:anywhere]" aria-label={`Decision brief preview, fixture ${record.scenario.toUpperCase()}`}>
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-divider px-5 py-4 sm:px-7">
       <p className="font-mono text-xs tracking-wide text-muted-foreground">{record.publication.id.toUpperCase()} / v{record.publication.version}</p>
       <span className="text-xs font-medium text-primary">Synthetic example</span>

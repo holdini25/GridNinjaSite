@@ -50,3 +50,15 @@
 #mobile-site-navigation[aria-modal="true"],
 [data-mobile-menu]:has([aria-modal="true"]) > div[aria-hidden="true"] { top: 0; }
 #site-header:has(#mobile-site-navigation[aria-modal="true"]) > div > [data-gn-logo-trigger] { visibility: hidden; }
+
+.gn-reading-room {
+  --foreground: var(--gn-paper-ink); --muted-foreground: var(--gn-paper-secondary);
+  --primary: var(--gn-paper-orange); --divider: #b8bbb8; --border: var(--divider); --surface-2: #dadbd6;
+  background: var(--gn-paper); color: var(--foreground);
+}
+.gn-reading-room :focus-visible { outline: 2px solid var(--gn-paper-orange); outline-offset: 3px; }
+.gn-decision-chapter { display: grid; gap: 32px; }
+@media (min-width: 1120px) {
+  .gn-decision-chapter { grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: 32px 64px; align-items: start; }
+  .gn-decision-chapter > a { grid-column: 2; justify-self: start; }
+}

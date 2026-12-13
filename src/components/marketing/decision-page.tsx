@@ -1,5 +1,6 @@
 import "@/components/marketing/premium-visuals.css"
 
+import { BridgeStudy, PlatformStudy } from "./decision-diagrams"
 import { DeliveryProfile } from "@/components/marketing/delivery-profile"
 import { getApprovedDeliveryProfile, unpublishedDeliveryTeam } from "@/content/delivery-profile"
 import { Fragment, type ReactNode } from "react"
@@ -37,14 +38,14 @@ export function DecisionPage({ path, content, facilityEntry, civicRelease }: { p
     <SeoPageJsonLd path={path} />
     <SeoBreadcrumbs path={path} />
     <Hero eyebrow={content.eyebrow} headline={content.headline} body={content.body}
+      visual={facilityEntry ?? (path === "/solutions/bridge-power" ? <BridgeStudy /> : path === "/platform" ? <PlatformStudy /> : undefined)}
       primaryCta={{ label: "Scope an assessment", href: scopeHref, analyticsEvent: "assessment_cta_selected", analyticsSource: journey.source }}
       secondaryCta={{ label: "See a sample decision brief", href: sampleHref }}
       trustLine={isSolutionPage ? "Paid, bounded assessment of authorized historical inputs. No live connection or equipment control." : undefined} />
-    {facilityEntry}
-    {path === "/proof/proof-pack" && <SectionShell deferRendering={false}><div className="max-w-3xl"><DecisionBriefPreview record={assessmentFixtures.b} /></div></SectionShell>}
+    {path === "/proof/proof-pack" && <SectionShell deferRendering={false}><div className="mx-auto max-w-4xl"><DecisionBriefPreview record={assessmentFixtures.b} /></div></SectionShell>}
     {content.sections.map(section => <Fragment key={section.title}>
-      <SectionShell deferRendering={false}>
-        <div className="space-y-6">
+      <SectionShell deferRendering={false} className={path === "/about" && section.title === "Meet the founders" ? "gn-reading-room py-14" : ""}>
+        <div className={section.items ? "gn-decision-chapter" : "space-y-6"}>
           {path === "/about" && section.id === "delivery-team"
             ? deliveryProfile ? <DeliveryProfile profile={deliveryProfile} /> : <SectionHeader headline={unpublishedDeliveryTeam.title} body={unpublishedDeliveryTeam.body} />
             : <SectionHeader headline={section.title} body={section.body} />}

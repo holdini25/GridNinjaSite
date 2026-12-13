@@ -48,7 +48,7 @@ describe("structured identity and safe serialization", () => {
     expect(buildWebPageSchema(getSeoRoute("/"))).toMatchObject({
       "@type": "WebPage",
       "@id": "https://gridninja.ai/#webpage",
-      name: "GridNinja | Understand Your Capacity. Know the Limits.",
+      name: "GridNinja | AI Data Center Capacity Assessments",
       description:
         "Scope a paid, bounded capacity decision assessment using authorized historical inputs. Review the modeled result, its conditions, and the evidence still needed.",
       primaryImageOfPage: {

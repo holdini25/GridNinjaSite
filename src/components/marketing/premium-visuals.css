@@ -141,3 +141,13 @@
   .gn-research-context > div { grid-template-columns: minmax(0,1fr); gap: 4px; }
   .gn-authority-composition li { padding: 24px; }
 }
+
+.gn-topic-plate { background: var(--gn-surface); border: 1px solid var(--gn-divider); border-radius: var(--gn-radius-card); overflow: clip; }
+.gn-platform-steps { margin-block: 24px; }
+.gn-platform-steps li { display: grid; grid-template-columns: minmax(5rem, .7fr) minmax(0,1.3fr); gap: 4px 12px; position: relative; padding: 12px 0 12px 24px; font-size: .9375rem; }
+.gn-platform-steps li::before { content: ""; position: absolute; background: var(--gn-control-edge); width: 1px; left: 4px; top: 23px; height: 100%; }
+.gn-platform-steps li:last-child::before { display: none; }
+.gn-platform-steps li::after { content: ""; position: absolute; top: 18px; left: 0; width: 9px; height: 9px; border: 1px solid var(--gn-orange); background: var(--gn-surface); border-radius: 50%; }
+.gn-platform-steps li strong { font-weight: 500; }
+.gn-platform-steps li span { color: var(--gn-support); }
+@media (max-width: 479px) { .gn-platform-steps li { grid-template-columns: 1fr; } }

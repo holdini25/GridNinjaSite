@@ -12,11 +12,6 @@ import {
 export function ContactPageContent() {
   return (
     <div className="relative overflow-hidden bg-background pb-20 sm:pb-24">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[52rem] opacity-[0.16] [background-image:linear-gradient(rgba(184,184,184,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(184,184,184,0.16)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      />
-
       <SectionShell
         deferRendering={false}
         className="relative pt-7 sm:pt-12 lg:pt-14"
@@ -35,17 +30,17 @@ export function ContactPageContent() {
                 <p className="gn-eyebrow">{contactHero.eyebrow}</p>
               </div>
 
-              <h1 className="mt-5 max-w-[11ch] text-balance text-[2.25rem] leading-[1.05] font-medium tracking-tight text-foreground sm:mt-6 sm:text-[3rem] lg:text-[3.125rem]">
+              <h1 className="mt-5 max-w-[14ch] text-balance text-[2.25rem] leading-[1.05] font-medium tracking-tight text-foreground sm:mt-6 sm:text-[3rem] lg:text-[3.125rem]">
                 {contactHero.headline}
               </h1>
-              <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground sm:mt-5">
+              <p className="mt-3 max-w-xl text-base leading-7 text-pretty text-muted-foreground sm:mt-5">
                 {contactHero.body}
               </p>
             </div>
 
             <section
               aria-labelledby="contact-safeguards"
-              className="order-3 mt-5 min-w-0 rounded-xl border border-border bg-surface p-4 [overflow-wrap:anywhere] sm:mt-8 sm:p-5"
+              className="order-3 mt-5 min-w-0 border-t border-divider pt-5 [overflow-wrap:anywhere] sm:mt-8"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1 basis-40">
