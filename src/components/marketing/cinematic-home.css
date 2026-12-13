@@ -1,4 +1,5 @@
 @import "./premium-visuals.css";
+@import "../assessment/capacity-scale.css";
 @import "./home-decision.css";
 
 /* One homepage stylesheet: shared scenes precede home-specific overrides. */

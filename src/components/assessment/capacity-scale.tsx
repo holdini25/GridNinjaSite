@@ -1,5 +1,4 @@
 import type { CapacityDecision } from "@/lib/assessment/capacity-decision"
-import "./capacity-scale.css"
 
 /** The adjacent readout always supplies equivalent text. All markers use
  * absolute kW positions, including the service floor, on the same axis. */

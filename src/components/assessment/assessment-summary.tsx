@@ -1,3 +1,4 @@
+import "./capacity-scale.css"
 import { CapacityScale } from "./capacity-scale"
 import { selectCapacityDecision } from "@/lib/assessment/capacity-decision"
 import { assessmentOutcomeExplanations } from "@/content/copy/assessment-outcomes"
