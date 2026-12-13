@@ -79,10 +79,13 @@ def main():
     p.add_argument('--output',type=Path,required=True);p.add_argument('--ffmpeg',type=Path,required=True)
     p.add_argument('--mode',choices=['proof','production'],default='production')
     p.add_argument('--crf',type=int,default=18);p.add_argument('--frames',type=int)
+    p.add_argument('--encode-profile',choices=['standard','single-b','fastdecode'],default='standard')
+    p.add_argument('--trial',choices=['desktop','mobile'],help='Encode one verified full loop for comparison only. Leaves the release directory unchanged.')
     p.add_argument('--settings',type=Path,default=ROOT/'assets-source/facility/cinematic/settings.json')
     args=p.parse_args();base=args.output.resolve()
     if not base.is_relative_to(ROOT/'build/cinematic'):raise ValueError('Private build directory required')
     settings=json.loads(args.settings.read_text());count=args.frames or (30 if args.mode=='proof' else settings['frameCount'])
+    if args.trial and args.mode!='production':raise ValueError('Video comparisons require complete production frames')
     if count<=0 or args.mode=='production' and count!=settings['frameCount']:raise ValueError('Production requires the exact complete frame count')
     if not 0<=args.crf<=40:raise ValueError('CRF must be between0and40')
     attempt=base/'encode-attempts'/f'{args.mode}-{time.time_ns()}'
@@ -91,15 +94,18 @@ def main():
     destination=base/('release' if args.mode=='production' else 'proof-media')
     release=attempt/'media';release.mkdir(parents=True)
     report={'encoderVersion':subprocess.check_output([str(args.ffmpeg),'-version'],text=True).splitlines()[0],
-            'encoderSha256':sha(args.ffmpeg),'mode':args.mode,'crf':args.crf,
+            'encoderSha256':sha(args.ffmpeg),'mode':args.mode,'crf':args.crf,'encodeProfile':args.encode_profile,'trial':args.trial,
             'color':{'primaries':'bt709','transfer':'iec61966-2-1','matrix':'bt709','range':'limited'},
             'files':[],'runs':[],'frameIdentities':{},'decodedFrames':[]}
-    manifest={'schemaVersion':'cinematic.v1','release':'cinematic-v1','environment':'synthetic',
+    manifest={'schemaVersion':'cinematic.v1','release':settings['release'],'environment':'synthetic',
               'source':{'masterIdentity':'gridninja-facility-shared-master','masterSha256':sha(ROOT/'assets-source/facility/facility-master.blend'),'settingsSha256':sha(args.settings)},
               'encoding':{'codec':'h264','profile':'high','pixelFormat':'yuv420p','audio':False,'fastStart':True,
                           'color':{**report['color'],'dynamicRange':'sdr'}},
               'renditions':{},'files':[]}
+    if settings['release']=='cinematic-v2':
+        manifest['source']['sourceRevision']=sha(base/'provenance/render.py')
     for comp,dim in settings['compositions'].items():
+        if args.trial and args.trial!=comp:continue
         frames=base/args.mode/comp
         expected,camera=expected_identity(base,args.mode,comp,settings,args.settings)
         report['frameIdentities'][comp]=validate_frames(frames,count,expected,(dim['width'],dim['height']))
@@ -112,7 +118,19 @@ def main():
         command=[str(args.ffmpeg),'-y','-hide_banner','-framerate',str(settings['fps']),'-start_number','0','-i',str(frames/'%04d.png'),
                  '-frames:v',str(count),'-vf',vf,'-c:v','libx264','-preset','slow','-crf',str(args.crf),'-profile:v','high',
                  '-pix_fmt','yuv420p','-movflags','+faststart','-an','-color_primaries','bt709','-color_trc','iec61966-2-1','-colorspace','bt709','-color_range','tv',str(video)]
+        # Bound frame reordering at decoder restart. Both variants preserve the
+        # 300 distinct frames, nominal media timestamps, profile and native loop.
+        if args.encode_profile != 'standard':
+            command[-1:-1] = ['-g',str(count),'-sc_threshold','0','-refs','2',
+                              '-bf','1','-x264-params','b-pyramid=none:open-gop=0']
+        if args.encode_profile == 'fastdecode':
+            command[-1:-1] = ['-tune','fastdecode']
         report['runs'].append(run(command,attempt/f'encode-{comp}.log'))
+        if args.trial:
+            report['files']=[descriptor(video)];report['status']='complete'
+            write(attempt/'report.json',report)
+            print(video)
+            return
         decoded=attempt/f'decoded-{comp}-frame0.png'
         decode_vf='zscale=primariesin=709:transferin=iec61966-2-1:matrixin=709:rangein=limited:primaries=709:transfer=iec61966-2-1:matrix=gbr:range=full,format=gbrp,format=rgb24'
         report['runs'].append(run([str(args.ffmpeg),'-y','-hide_banner','-i',str(video),'-frames:v','1','-vf',decode_vf,str(decoded)],attempt/f'decode-{comp}.log'))

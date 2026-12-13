@@ -76,6 +76,8 @@ def driver(socket,expression):
 def prepare(args,settings):
     master=SOURCE/'facility-master.blend'
     master_hash=sha(master)
+    if 'masterSha256' in settings and master_hash != settings['masterSha256']:
+        raise ValueError('Unrecognized facility master')
     bpy.ops.wm.open_mainfile(filepath=str(master))
     scene=bpy.context.scene
     for col in bpy.data.collections:
@@ -91,7 +93,7 @@ def prepare(args,settings):
         'Copper':('#d99a58',.65,.36),'Amber':('#ffb15a',0,.38),
         'Platform':('#272e33',0,.76),'Grille':('#161d22',.25,.52),
         'DuctCoating':('#1d252b',0,.54),'FanBlade':('#30383e',.28,.44),
-        'VentLouver':('#414a50',.5,.46)
+        'VentLouver':('#414a50',.5,.46), **settings.get('materials', {})
     }.items()}
     materials['Amber'].node_tree.nodes.get('Principled BSDF').inputs['Emission Color'].default_value=rgb('#ffb15a')
     materials['Amber'].node_tree.nodes.get('Principled BSDF').inputs['Emission Strength'].default_value=.2
@@ -173,6 +175,7 @@ def prepare(args,settings):
         ('RIM',(3.0,6.2,8.0),1900,5.0,2.5,(.88,.93,1)),
         ('STRIP',(-6.5,1.3,4.5),850,1.5,5.0,(1,.94,.88))
     ]
+    lights = settings.get('lights', lights)
     for name,position,watts,width,height,color in lights:
         data=bpy.data.lights.new('CINEMA_'+name,'AREA');data.energy=watts;data.shape='RECTANGLE';data.size=width;data.size_y=height;data.color=color
         obj=bpy.data.objects.new(data.name,data);rig.objects.link(obj);obj.location=position
@@ -252,7 +255,16 @@ def camera_fit(scene,points,width,height,azimuth,elevation,padding):
         screen=world_to_camera_view(scene,cam,point)
         anchors.append({'label':label,'equipmentId':identity,'feature':feature,'worldMetres':list(point),
                         'xPercent':round(screen.x*100,4),'yPercent':round((1-screen.y)*100,4),'inFrame':0<=screen.x<=1 and 0<=screen.y<=1})
-    return {'position':list(cam.location),'rotation':list(cam.rotation_euler),'orthographicSpan':span,'width':width,'height':height,'azimuth':azimuth,'elevation':elevation,'padding':padding,'anchors':anchors}
+    rotors = [world_to_camera_view(scene, cam, Vector((x,2.39,3.456))) for x in [-2.145,-.715,.715,2.145]]
+    emitters = []
+    for index in range(48):
+        lamp = bpy.data.objects[f'CINEMA_LED_{index:02d}']
+        center = lamp.matrix_world.translation
+        hit, _, _, _, surface, _ = scene.ray_cast(bpy.context.evaluated_depsgraph_get(),center+ray*50,-ray)
+        if hit and surface == lamp and index%4 != 3:
+            point = world_to_camera_view(scene, cam, center)
+            emitters.append({'id': lamp['gnId'], 'x': point.x, 'y': 1-point.y})
+    return {'activity': emitters, 'rotors': [[p.x, 1-p.y] for p in rotors], 'position':list(cam.location),'rotation':list(cam.rotation_euler),'orthographicSpan':span,'width':width,'height':height,'azimuth':azimuth,'elevation':elevation,'padding':padding,'anchors':anchors}
 
 
 def render_frame(scene,directory,frame,report,identity):
@@ -297,6 +309,8 @@ def main():
     write_json(report_path,report)
     comps=['desktop','mobile'] if args.composition=='both' else [args.composition]
     studies=[('A-current',42,32),('B-front',42,28),('C-oblique',34,27)] if args.mode=='studies' else [('final',settings['camera']['azimuthDegrees'],settings['camera']['elevationDegrees'])]
+    if args.mode == 'studies' and settings['release'] == 'cinematic-v2':
+        studies = [('A-angled',40,27),('B-front',34,25),('C-product',28,25)]
     for name,az,el in studies:
         for comp in comps:
             dimensions=settings['compositions'][comp]

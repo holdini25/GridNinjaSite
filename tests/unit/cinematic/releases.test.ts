@@ -29,9 +29,9 @@ it("selects the registered production default without a preview switch", async (
   vi.stubEnv("CINEMATIC_ASSET_RELEASE", undefined)
   vi.stubEnv("CINEMATIC_PREVIEW", undefined)
   vi.stubEnv("VERCEL", "1")
-  vi.mocked(readCinematicRegistry).mockResolvedValue([{ release: "cinematic-v1", status: "available", manifestSha256: digest }])
-  expect((await getCinematicRelease())?.release).toBe("cinematic-v1")
-  expect(readCinematicDirectory).toHaveBeenCalledWith(expect.stringContaining("src/content/cinematic-releases/cinematic-v1"), "cinematic-v1", digest)
+  vi.mocked(readCinematicRegistry).mockResolvedValue([{ release: "cinematic-v2", status: "available", manifestSha256: digest }])
+  expect((await getCinematicRelease())?.release).toBe("cinematic-v2")
+  expect(readCinematicDirectory).toHaveBeenCalledWith(expect.stringContaining("src/content/cinematic-releases/cinematic-v2"), "cinematic-v2", digest)
 })
 it.each([["withheld", 404], ["withdrawn", 410]] as const)("honors %s before reading media", async (status, code) => {
   vi.mocked(readCinematicRegistry).mockResolvedValue([{ release: "cinematic-v1", status, manifestSha256: digest }])

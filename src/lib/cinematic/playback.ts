@@ -1,4 +1,5 @@
 import type { CinematicRelease } from "@/types/cinematic"
+import { createBufferedLoopTransition } from "./loop"
 
 export type CinematicState = {
   phase: "poster" | "loading" | "playing" | "paused" | "suspended" | "blocked" | "error"
@@ -27,11 +28,13 @@ export function createCinematicPlayback({ video, poster, stage, release, onState
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
   const mobile = window.matchMedia("(max-width: 639px)")
   const connection = (navigator as Navigator & { connection?: Connection }).connection
+  const transition = release.release === "cinematic-v2" ? createBufferedLoopTransition(video, release.renditions.desktop.video.fps) : null
   const publish = (patch: Partial<CinematicState>) => {
     if (disposed) return
     state = { ...state, ...patch }; onState(state)
   }
   const clearPending = () => {
+    transition?.cancel()
     if (eligibleStartedMs !== null) remainingStartMs = Math.max(0, remainingStartMs - (performance.now() - eligibleStartedMs))
     eligibleStartedMs = null
     if (deadline) clearTimeout(deadline)
@@ -148,6 +151,7 @@ export function createCinematicPlayback({ video, poster, stage, release, onState
   const preferenceChanged = () => { intentionalPlay = false; advance() }
   const nativeError = () => { if (assigned && video.error) fail(video.error.code === 2 ? "network" : "decode") }
   const clockAdvanced = () => {
+    if (state.phase === "playing" && isEligible()) transition?.arm()
     if (typeof video.requestVideoFrameCallback !== "function" && video.readyState >= 2 && video.currentTime > 0) presented(generation)
   }
   const playing = () => { if (!isEligible()) video.pause() }

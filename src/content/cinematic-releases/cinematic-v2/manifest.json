@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "cinematic.v1",
+  "release": "cinematic-v2",
+  "environment": "synthetic",
+  "source": {
+    "masterIdentity": "gridninja-facility-shared-master",
+    "masterSha256": "47b60bb7112df7be958779aaf61cd44c135917b6f665590fe61cc38fcbc02a87",
+    "settingsSha256": "4502024cbb54f558467220889dcf8395cb4f5ee38b98170a68038e7df8022e12",
+    "sourceRevision": "93003f601130fed4631e6217bedc72b49d2529c65a29cbf4740fd1688e1dde21"
+  },
+  "encoding": {
+    "codec": "h264",
+    "profile": "high",
+    "pixelFormat": "yuv420p",
+    "audio": false,
+    "fastStart": true,
+    "color": {
+      "primaries": "bt709",
+      "transfer": "iec61966-2-1",
+      "matrix": "bt709",
+      "range": "limited",
+      "dynamicRange": "sdr"
+    }
+  },
+  "renditions": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "durationSeconds": 10.0,
+      "fps": 30,
+      "frameCount": 300,
+      "video": "desktop.mp4",
+      "poster": "poster-desktop.webp",
+      "frame0Sha256": "ed889c7d61ebab45961ca92085c0dbddd349ad3d3205b1ab9efc353952842707",
+      "composition": {
+        "renderWidth": 1600,
+        "renderHeight": 1000,
+        "crop": "full-frame",
+        "camera": {
+          "projection": "orthographic",
+          "fixed": true,
+          "positionMetres": [
+            13.003732681274414,
+            -17.25653648376465,
+            11.696139335632324
+          ],
+          "rotationEulerRadians": [
+            1.1170108318328857,
+            -3.4466641096742023e-08,
+            0.6457718014717102
+          ],
+          "verticalSpanMetres": 8.509475938975811,
+          "azimuthDegrees": 37,
+          "elevationDegrees": 26,
+          "padding": 1.025
+        }
+      },
+      "posterCorrespondence": {
+        "method": "encoded-first-frame",
+        "frameIndex": 0,
+        "decodedFrameSha256": "9f2465d7b35c47773b11e900f0d3990b6255487cdfef693350233a124962f5bc",
+        "decodedFrameBytes": 777610,
+        "encodedVideoSha256": "7f3d764ec3172e4e945c83b7f5b937a196fbf19967be295b94561a7e709b810a"
+      }
+    },
+    "mobile": {
+      "width": 768,
+      "height": 576,
+      "durationSeconds": 10.0,
+      "fps": 30,
+      "frameCount": 300,
+      "video": "mobile.mp4",
+      "poster": "poster-mobile.webp",
+      "frame0Sha256": "6a2256f5d595ec90fa825116fea5ae53eec465e51eff9c7dc29b0ae7836a4490",
+      "composition": {
+        "renderWidth": 960,
+        "renderHeight": 720,
+        "crop": "full-frame",
+        "camera": {
+          "projection": "orthographic",
+          "fixed": true,
+          "positionMetres": [
+            13.003732681274414,
+            -17.25653648376465,
+            11.696139335632324
+          ],
+          "rotationEulerRadians": [
+            1.1170108318328857,
+            -3.4466641096742023e-08,
+            0.6457718014717102
+          ],
+          "verticalSpanMetres": 10.211371126770972,
+          "azimuthDegrees": 37,
+          "elevationDegrees": 26,
+          "padding": 1.025
+        }
+      },
+      "posterCorrespondence": {
+        "method": "encoded-first-frame",
+        "frameIndex": 0,
+        "decodedFrameSha256": "9d615c10801f0171f53283554c5cf6d96aab6f92f759f8578692f78a603cb5ab",
+        "decodedFrameBytes": 344260,
+        "encodedVideoSha256": "17a79790903c61597b415808f7f925ff827e6fc69bf6b056ef79abb7e7276e75"
+      }
+    }
+  },
+  "files": [
+    {
+      "file": "desktop.mp4",
+      "bytes": 910379,
+      "sha256": "7f3d764ec3172e4e945c83b7f5b937a196fbf19967be295b94561a7e709b810a",
+      "mimeType": "video/mp4"
+    },
+    {
+      "file": "poster-desktop.webp",
+      "bytes": 95462,
+      "sha256": "0d47c0cc167916c16228ce7efb23eb4eff60f3a28ff548604ffa4b744758e505",
+      "mimeType": "image/webp"
+    },
+    {
+      "file": "mobile.mp4",
+      "bytes": 414780,
+      "sha256": "17a79790903c61597b415808f7f925ff827e6fc69bf6b056ef79abb7e7276e75",
+      "mimeType": "video/mp4"
+    },
+    {
+      "file": "poster-mobile.webp",
+      "bytes": 45082,
+      "sha256": "31f6e3c8407ff5ac7d8e023c7d69e62c8d4e79d7cfaf43fe724b929f97b923c7",
+      "mimeType": "image/webp"
+    },
+    {
+      "file": "still-construction.webp",
+      "bytes": 48018,
+      "sha256": "7e118e293e4aa72c8e91e44d5b27b96bd4d3f42e80e4af2b3d8c3605d88dc01f",
+      "mimeType": "image/webp",
+      "width": 720,
+      "height": 480
+    },
+    {
+      "file": "still-cooling.webp",
+      "bytes": 41252,
+      "sha256": "293aed57b0c06c1e42775d2895436f7c8c7ae1bc9a11168de822ff7842b0edd9",
+      "mimeType": "image/webp",
+      "width": 720,
+      "height": 480
+    }
+  ]
+}

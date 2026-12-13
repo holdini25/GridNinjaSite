@@ -9,7 +9,7 @@ const release: CinematicRelease = { release: "cinematic-v1", environment: "synth
 const owned: ReturnType<typeof createCinematicPlayback>[] = []
 const flush = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve() }
 
-function setup({ offscreen = false, blocked = false, decoded = true } = {}) {
+function setup({ offscreen = false, blocked = false, decoded = true, version = release.release } = {}) {
   const video = document.createElement("video"), poster = document.createElement("img"), stage = document.createElement("div")
   const states: CinematicState[] = []
   let paused = true, shown = true, callback: VideoFrameRequestCallback | null = null
@@ -24,7 +24,7 @@ function setup({ offscreen = false, blocked = false, decoded = true } = {}) {
   video.load = vi.fn()
   video.requestVideoFrameCallback = vi.fn(fn => { callback = fn; return 1 })
   video.cancelVideoFrameCallback = vi.fn(() => { callback = null })
-  const control = createCinematicPlayback({ video, poster, stage, release, onState: state => states.push(state) }); owned.push(control)
+  const control = createCinematicPlayback({ video, poster, stage, release: { ...release, release: version }, onState: state => states.push(state) }); owned.push(control)
   return { video, poster, control, states, rectangle,
     decode: () => decode(), frame: () => callback?.(1, {} as VideoFrameCallbackMetadata),
     nativePlay() { paused = false; video.dispatchEvent(new Event("playing")) },
@@ -36,6 +36,19 @@ function setup({ offscreen = false, blocked = false, decoded = true } = {}) {
 afterEach(() => { owned.splice(0).forEach(controller => controller.dispose()); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 describe("cinematic native playback lifecycle", () => {
+  it.each([["cinematic-v1", 1], ["cinematic-v2", 2]] as const)("owns and cancels any pending loop callback on %s", async (version, total) => {
+    const view = setup({ version })
+    await flush()
+    view.frame()
+    Object.defineProperty(view.video, "duration", { value: 10 })
+    Object.defineProperty(view.video, "buffered", { value: { length: 1, start: () => 0, end: () => 10 } })
+    view.video.currentTime = 9.8
+    view.video.dispatchEvent(new Event("timeupdate"))
+    expect(view.video.requestVideoFrameCallback).toHaveBeenCalledTimes(total)
+    view.visibility(false)
+    expect(view.video.cancelVideoFrameCallback).toHaveBeenCalledTimes(total - 1)
+    expect(view.video.currentTime).toBe(9.8)
+  })
   it("waits for visibility and decoded poster, and commits only a presented frame", async () => {
     const view = setup({ offscreen: true, decoded: false }); await flush()
     expect(view.video.hasAttribute("src")).toBe(false)

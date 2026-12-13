@@ -5,12 +5,133 @@ It preserves the master, equipment IDs and system topology, and does not publish
 assets or modify the browser release registry. Every render is synthetic. Fan
 speeds and LED activity are visual parameters, not equipment ratings or telemetry.
 
-## Inputs and boundaries
+## Studio edition, cinematic-v2
+
+The fixed camera sits at azimuth 37°, elevation 26°, with 1.025 framing
+padding. Six physical area lights shape the graphite panels, copper rails and
+beveled steel. Roughness varies within the graphite and floor coatings. A warm,
+low frontal light and real emissive indicators bring out recessed detail.
+The same four five-blade rotors complete 17, 19, 21 and 23 turns per loop.
+Blender projects the three equipment anchors and ray-tests the authored lamps
+from each camera. The phone frame exposes extra space above and below the same
+subject. Its 1600 × 1200 SVG needs a 100-unit vertical translation. The video
+itself provides the lamp activity in this edition.
+
+### Production from a clean private output directory
+
+Use Blender 5.2.2 LTS, Python with NumPy and Pillow, and FFmpeg with libx264
+and zscale. Set `FFMPEG` to that executable. The subshell below contains the
+Xcode and Metal environment settings. This host hit an Apple GPU archive trap
+on its first study. Disabling binary archives within the child process kept
+Cycles on Metal with MetalRT AUTO. The earlier failed process record is retained.
+
+```sh
+(
+  set -eu
+  export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+  export CYCLES_METAL_DISABLE_BINARY_ARCHIVES=1
+  base=build/cinematic/cinematic-v2
+  settings=assets-source/facility/cinematic/settings-v2.json
+  mkdir -p "$base/provenance"
+  cp scripts/cinematic/render.py "$base/provenance/"
+  python3 scripts/cinematic/run.py --output "$base" --name studies01 -- --mode studies --composition desktop --settings "$settings"
+  python3 scripts/cinematic/run.py --output "$base-reference" --name reference01 -- --mode production --settings "$settings" --samples 256 --end 1
+  python3 scripts/cinematic/run.py --output "$base" --name production01 --timeout 4400 -- --mode production --settings "$settings" --end 301
+  for view in desktop mobile
+  do
+    python3 scripts/cinematic/run.py --output "$base" --name "diagnostic-$view" --script diagnostics.py -- --composition "$view" --frames 0 --attempt passes01
+  done
+  python3 scripts/cinematic/check_motion.py --output "$base" --production --reference "$base-reference" --settings "$settings"
+  python3 scripts/cinematic/encode.py --output "$base" --settings "$settings" --ffmpeg "$FFMPEG" --crf 18 --encode-profile single-b
+  python3 scripts/cinematic/inspect_delivery.py --output "$base" --ffmpeg "$FFMPEG"
+)
+```
+
+Use a new attempt name on each resume. The supervisor checks the pinned
+cinematic-v1 and facility-v12 manifest hashes, every parent asset and the
+shared Blender master before and after each run. It acquires both
+`build/qa/compute.lock` and `build/cinematic/render.lock`. The renderer
+revalidates every cached EXR and PNG against the exact scene, camera, settings
+and renderer identity. The animation uses 96 samples and the independent
+references use 256, both at .005 adaptive threshold. Frame 300 is a separate
+closure check. Encoding accepts only frames 0–299, at 30 fps for ten seconds.
+Keep the archival EXRs, source files, tools and logs private. Only verified
+media and the manifest belong in the versioned browser release.
+
+### Full-resolution policy benchmark
+
+Run `python3 scripts/cinematic/benchmark-hero.py build/cinematic/cinematic-v2/policy01`
+after both diagnostic archives complete. Use a fresh private folder for each
+attempt. This verifies the saved desktop scene hash and renders frame zero at the
+actual 1600 × 1000, 96-sample animation settings. It preserves a warmup and
+three timed repetitions of MetalRT AUTO, ON, OFF, mixed CPU/Metal AUTO and
+explicit CPU. Each measurement includes OIDN and compositing, with file
+writes excluded. The script checks Cycles path-tracer logs, verifies the
+master before and after each policy, and records system-wide accelerator
+load, pressure and thermal state using the inspection laboratory's profiler.
+The comparison uses each scene-linear EXR against production frame zero.
+Only profiles within the laboratory's conservative numeric limits on all
+three repetitions can qualify as equivalent. The rack experiment has its
+own camera, scene and policy selection.
+
+### Decoder and compositor experiments
+
+Use `--trial desktop` or `--trial mobile` with the encoder to get a private
+full-length movie from a completed composition without replacing the candidate.
+Compare `--encode-profile standard` with `single-b` and `fastdecode`.
+The latter two close the GOP, cap reorder depth at one B-frame and use two
+references. The last also applies x264's fast-decode tune.
+
+Pass up to four returned paths to `node scripts/cinematic/compare-native.mjs`
+on Node 22.23.2. It runs five paired full loops per file in newly isolated
+Chrome contexts with software decoding and rendering. It rotates the order and
+retains every callback, wait event, decoder count, validation failure and
+compressed CDP compositor trace in a timestamped private directory. Its
+nonzero exit code retains any failed observation. This local-file experiment
+measures playback, separate from route transfers, physical display or the
+browser qualification matrix.
+
+The desktop trial at `build/cinematic/native-comparison-1797130008781/`
+retained 30 cold-context observations, with no decoder drops. Each row
+uses identical desktop frames, transfer function and CRF 18. SSIM compares
+the center 90% × 80% of all 300 converted frames against their sources.
+
+| Encoder | Bytes | SSIM | Native only, passes and worst endpoint | Buffered transition, passes and worst endpoint |
+| --- | ---: | ---: | ---: | ---: |
+| standard | 849,384 | .996742 | 4/5, 83.4 ms | 5/5, 50.1 ms |
+| single-b | 910,379 | .996383 | 5/5, 66.7 ms | 5/5, 50.1 ms |
+| fastdecode | 977,595 | .996478 | 5/5, 66.7 ms | 5/5, 50.0 ms |
+
+The selected single-B profile kept the smaller file among profiles passing
+both arms. Its native-only median endpoint was 50.0 ms compared with
+66.6 ms on fastdecode. In the failed standard observation, Chrome selected
+the last frame 58.7 ms before seeking. The corresponding buffered run sought
+33.4 ms after that selection. Both skipped one callback at the boundary.
+The gate used the entire observed interval in each case. These local
+software-rendered observations ran alongside private Cycles production.
+They are diagnostics, separate from final-device verification.
+
+The studio player uses the native loop and a single video. Only inside the
+last 400 ms can a `timeupdate` arm a bounded sequence of frame callbacks.
+After actual submission of frame 299 it allows half a frame for a fully
+buffered native seek. Hidden or paused players, slower delivery, skipped
+final callbacks and partial buffers keep ordinary native behavior. No timing
+sample is inferred from a skipped callback. The full 67.67 ms boundary ceiling
+and every previous failure remain in force.
+
+The independent `CINEMATIC_ASSET_RELEASE=cinematic-v1` selector restores the
+previous video, posters and camera overlays. `CINEMATIC_MODE=poster` keeps
+the selected still. An explicitly empty release selects static fallback.
+
+## Original cinematic-v1 record
+
+### Inputs and boundaries
 
 - Authoritative source: `assets-source/facility/facility-master.blend`.
   SHA-256 `47b60bb7112df7be958779aaf61cd44c135917b6f665590fe61cc38fcbc02a87`.
 - Camera, periodic motion, resolution and sampling: `assets-source/facility/cinematic/settings.json`.
-- Scene derivative: `render.py`; supervisor: `run.py`; media delivery: `encode.py`.
+- The original scene derivative, supervisor and encoder retain their original
+  digests in the archived experiment. New runs use the current scripts.
 - Outputs must live beneath this checkout's `build/cinematic/`.
 - The original AUTHORING collection supplies construction. CINEMATIC_DETAIL and
   CINEMATIC_RIG add physical louvers, splice plates, LED emitters, lights and camera.
@@ -18,7 +139,7 @@ speeds and LED activity are visual parameters, not equipment ratings or telemetr
 - Original equipment and moving-part identities are preserved. No measured
   capacity, economic outcome, site action, product control or connection is inferred.
 
-## Current production settings
+### Original production settings
 
 Ten seconds at 30 fps, exactly 300 frames indexed 0–299. Frame 300 is retained only
 in the proof as a periodicity diagnostic; it never enters the delivered loop.
@@ -38,7 +159,7 @@ undenoised multi-pass research archives. Source code and settings are hashed int
 each frame identity. The exact 256-sample reference source/settings are retained
 in candidate provenance along with the separate reference renders.
 
-## Reproduce and resume
+### Original reproduction and resume procedure
 
 Use the pinned Blender 5.2.2 LTS build `d13f752e3b9c`, an available Python 3, Pillow,
 and caller-provided FFmpeg with libx264 and zscale. No global preferences or
