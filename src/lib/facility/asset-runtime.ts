@@ -347,6 +347,7 @@ export async function loadFacilityModel(release: FacilityVisualRelease, signal: 
     })
     if (triangles > 80_000) throw new Error("model_triangle_budget")
     for (const buffer of attributeBuffers) estimatedBytes += buffer.byteLength
+    estimatedBytes += engineering?.inspection?.weights.byteLength ?? 0
     if (engineering?.ecosystem) for (const value of Object.values(engineering.ecosystem)) if (ArrayBuffer.isView(value)) estimatedBytes += value.byteLength
     for (const texture of visibleTextures) {
       const source = texture.source.data as { width?: number; height?: number } | undefined

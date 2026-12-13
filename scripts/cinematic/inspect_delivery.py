@@ -11,11 +11,12 @@ import threading
 import numpy as np
 from PIL import Image
 
-def temporal_diagnostics(ffmpeg,video,decode_filter,width,height,count,directory,comp):
+def temporal_diagnostics(ffmpeg,video,decode_filter,width,height,count,directory,comp,emitters):
     command=[str(ffmpeg),'-v','error','-i',str(video),'-vf',decode_filter,'-pix_fmt','rgb24','-f','rawvideo','pipe:1']
     values=np.arange(256,dtype=np.float32)/255
     linear=np.where(values<=.04045,values/12.92,((values+.055)/1.055)**2.4)
     first=previous=mask=None;means=[];largest={'pixels':0};transitions=[]
+    lamps={light['id']:[] for light in emitters}
     with (directory/f'{comp}-temporal-decode.log').open('wb') as log:
         process=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=log)
         timer=threading.Timer(120,process.kill);timer.start()
@@ -24,6 +25,10 @@ def temporal_diagnostics(ffmpeg,video,decode_filter,width,height,count,directory
                 data=process.stdout.read(width*height*3)
                 if len(data)!=width*height*3:raise ValueError('Temporal decode ended before the complete loop')
                 rgb=np.frombuffer(data,dtype=np.uint8).reshape(height,width,3)
+                for light in emitters:
+                    x,y=int(light['x']*width),int(light['y']*height)
+                    if not (1<=x<width-1 and 1<=y<height-1):raise ValueError('Lamp projection falls outside the visible delivery')
+                    lamps[light['id']].append(float(rgb[y-1:y+2,x-1:x+2].mean()))
                 luminance=.2126*linear[rgb[:,:,0]]+.7152*linear[rgb[:,:,1]]+.0722*linear[rgb[:,:,2]]
                 if first is None:first=luminance.copy();mask=rgb.max(axis=2)>12
                 means.append(float(luminance[mask].mean()))
@@ -41,6 +46,8 @@ def temporal_diagnostics(ffmpeg,video,decode_filter,width,height,count,directory
             timer.cancel()
             if process.poll() is None:process.kill();process.wait()
     return {'decodedFrames':count,'comparedTransitionsIncludingWrap':len(transitions),
+       'projectedLampRanges':{key:{'minimum3x3MeanRGB8bit':min(level),'maximum3x3MeanRGB8bit':max(level),
+          'peakFrame':int(np.argmax(level))} for key,level in lamps.items()},
        'foregroundDefinition':'Frame0 pixels with maximum decoded sRGB channel greater than12/255.',
        'thresholdDefinition':'Pixels whose estimated linear sRGB relative luminance changes by at least0.10 and reaches at least0.50 in either frame. Aggregate changed pixels, not connected-region area or a flash-frequency test.',
        'largestChangingBrightAggregate':{**largest,'fractionOfFullFrame':largest['pixels']/(width*height),'fractionOfForeground':largest['pixels']/int(mask.sum())},
@@ -100,7 +107,9 @@ for comp,r in manifest['renditions'].items():
     # Apply the same central90%×80% crop to both inputs, reducing black-margin bias.
     crop='crop=iw*.9:ih*.8:iw*.05:ih*.08'
     stats=directory/f'{comp}-ssim.txt'
-    filters=f'[0:v]{conversion},{crop}[reference];[1:v]{crop}[encoded];[reference][encoded]ssim=stats_file={stats}'
+    # The source directory can also hold the independently rendered closure
+    # diagnostic. Only production frames 0 through 299 belong in the comparison.
+    filters=f'[0:v]trim=end_frame={r["frameCount"]},{conversion},{crop}[reference];[1:v]{crop}[encoded];[reference][encoded]ssim=stats_file={stats}'
     command=[str(a.ffmpeg),'-hide_banner','-framerate',str(r['fps']),'-i',str(source/'%04d.png'),'-i',str(video),
              '-filter_complex',filters,'-frames:v',str(r['frameCount']),'-f','null','-']
     result=subprocess.run(command,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True,check=True,timeout=300)
@@ -110,7 +119,13 @@ for comp,r in manifest['renditions'].items():
     row['centralCropSsim']=float(match.group(1));row['ssimFrameRows']=len(stats.read_text().splitlines())
     if row['ssimFrameRows']!=r['frameCount']:raise ValueError('Codec comparison did not cover every production frame')
     row['decodeCommand']=decode;row['comparisonCommand']=command
-    row['temporal']=temporal_diagnostics(a.ffmpeg,video,decode_filter,w,h,r['frameCount'],directory,comp)
+    emitters=[]
+    if manifest['release']=='cinematic-v2':
+        source=json.loads((base/'production-both-report.json').read_text())
+        if source['status']!='complete' or source['source']['settingsSha256']!=manifest['source']['settingsSha256']:
+            raise ValueError('The studio lamp projections require the completed render report')
+        emitters=next(f['camera']['activity'] for f in source['frames'] if f['composition']==comp)
+    row['temporal']=temporal_diagnostics(a.ffmpeg,video,decode_filter,w,h,r['frameCount'],directory,comp,emitters)
     report['renditions'][comp]=row
 report['status']='complete'
 (base/'delivery-diagnostics.json').write_text(json.dumps(report,indent=2)+'\n')

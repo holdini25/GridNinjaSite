@@ -13,7 +13,7 @@ import { validateSelectedFacility } from "../../../scripts/facility/build-select
 const execute = promisify(execFile)
 const repository = process.cwd()
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex")
-const release = "facility-v12"
+const release = "facility-v13"
 let root: string, directory: string, manifest: typeof frozenV1
 
 async function approve() {

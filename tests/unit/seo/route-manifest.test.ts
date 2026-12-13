@@ -9,7 +9,7 @@ import {
 import { expectUnique, expectValidatorToPass } from "../../support/seo-contracts"
 
 const requiredTitles = new Map([
-  ["/", "GridNinja | Understand Your Capacity. Know the Limits."],
+  ["/", "GridNinja | AI Data Center Capacity Assessments"],
   ["/platform", "Virtual Capacity Control Plane in Development | GridNinja"],
   [
     "/platform/dispatch-envelope",

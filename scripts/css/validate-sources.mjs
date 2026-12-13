@@ -64,10 +64,27 @@ export function validateCssSources(projectRoot = process.cwd()) {
     if (!dependencies.has(importer)) dependencies.set(importer, new Set())
     dependencies.get(importer).add(dependency)
   }
+  // The dedicated Pages bundle uses the same theme and base styles. Every
+  // reachable module, including lazy form controls, must be in its scan.
+  const contactStyle = join(src, "pages/contact.css")
+  const contactSources = new Set()
   function visitStyle(file) {
     if (styles.has(file)) return
     styles.add(file)
-    postcss.parse(readFileSync(file, "utf8"), { from: file }).walkAtRules("import", rule => {
+    const stylesheet = postcss.parse(readFileSync(file, "utf8"), { from: file })
+    if (file === contactStyle) {
+      if (!existsSync(join(root, "scripts/css/style-boundaries.json"))) fail("Contact needs the route style contracts")
+      stylesheet.walkAtRules("source", rule => {
+        const source = /^(["'])([^"']+)\1$/.exec(rule.params)
+        if (!source || /[?*\[\]{}!]/.test(source[2])) fail("Contact sources must be explicit paths")
+        const target = resolve(dirname(file), source[2])
+        if (!existsSync(target) || !inside(root, target) || realpathSync(target) !== target) fail("Invalid Contact source")
+        contactSources.add(target)
+      })
+      if (!contactSources.has(join(root, "public/header-controls.mjs"))) fail("Contact needs the native header controls")
+    }
+    stylesheet.walkAtRules("import", rule => {
+      if (file === contactStyle && rule.params === '"tailwindcss" source(none)') return
       const scopedTailwind = /^(["'])tailwindcss\1\s+source\((["'])([^"']+)\2\)$/.exec(rule.params)
       if (scopedTailwind) {
         if (file !== cssFile || resolve(dirname(file), scopedTailwind[3]) !== src) fail("Tailwind automatic source scope must cover the entire src directory from globals.css")
@@ -175,6 +192,14 @@ export function validateCssSources(projectRoot = process.cwd()) {
       if (inside(pagesDirectory, page)) pagesOwners.forEach(include)
       else for (let directory = dirname(page); inside(src, directory); directory = dirname(directory)) {
         for (const layout of sourceFiles.filter(file => dirname(file) === directory && /^layout\.[cm]?[jt]sx?$/.test(file.split(sep).at(-1)))) include(layout)
+      }
+      if (closure.has(contactStyle)) {
+        if (!inside(pagesDirectory, page)) fail("The Contact CSS entry is reserved for Pages Router")
+        for (const file of closure) {
+          if (sourceExtension.test(file) && ![...contactSources].some(path => file === path || inside(path, file))) {
+            fail(`Contact stylesheet omits reachable source ${display(file)}`)
+          }
+        }
       }
       routeStyles[display(page)] = [...closure].filter(file => file.endsWith(".css")).map(display).sort()
       for (const boundary of boundaries) {

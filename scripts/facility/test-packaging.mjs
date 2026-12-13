@@ -36,8 +36,8 @@ try {
   const candidate = join(temporary, 'build/facility/facility-v2')
   await mkdir(candidate, {recursive:true})
   await symlink(join(root, 'node_modules'), join(temporary, 'node_modules'))
-  for (const file of ['package-release.mjs', 'validate-release.mjs']) await copyFile(join(root,'scripts/facility',file), join(temporary,'scripts/facility',file))
-  await copyFile(join(root, 'src/lib/facility/manifest-schema.mjs'), join(temporary, 'src/lib/facility/manifest-schema.mjs'))
+  for (const file of ['package-release.mjs', 'validate-release.mjs', 'build-selection.mjs']) await copyFile(join(root,'scripts/facility',file), join(temporary,'scripts/facility',file))
+  for (const file of ['manifest-schema.mjs', 'inspection-field.mjs']) await copyFile(join(root, 'src/lib/facility', file), join(temporary, 'src/lib/facility', file))
   for (const file of ['generate.py','export.py','scene.json','surface_bake.py','service_routes.py','facility-master.blend','validate.mjs','validate-surfaces.mjs','validate-air.mjs']) await copyFile(join(root,'assets-source/facility',file),join(temporary,'assets-source/facility',file))
   // A clean checkout supplies these immutable fixture bytes. No ignored candidate
   // directory or Blender/browser process is required to test the packaging rules.

@@ -6,7 +6,7 @@
   --gn-orange: #ff9f1a; --gn-orange-hover: #ffb44d; --gn-orange-pressed: #e98b0c;
   --gn-control-edge: #7b858e; --gn-divider: #2a3035;
   --gn-allow: #83d8ad; --gn-repair: #e2c168; --gn-reject: #ff8f91; --gn-no-proof: #afc2d6; --gn-proof-cyan: #61e4ff;
-  --gn-paper: #e8edf1; --gn-paper-ink: #1a2026; --gn-paper-secondary: #485662; --gn-paper-orange: #86420b; --gn-media-matte: #010101;
+  --gn-paper: #f1f1ed; --gn-paper-ink: #1a2026; --gn-paper-secondary: #485662; --gn-paper-orange: #86420b; --gn-media-matte: #010101;
   --gn-radius-button: 6px; --gn-radius-card: 8px;
   --gn-space-0: 0; --gn-space-4: 4px; --gn-space-6: 6px; --gn-space-8: 8px; --gn-space-12: 12px; --gn-space-16: 16px; --gn-space-20: 20px; --gn-space-24: 24px; --gn-space-32: 32px; --gn-space-40: 40px; --gn-space-48: 48px; --gn-space-56: 56px; --gn-space-64: 64px; --gn-space-80: 80px; --gn-space-96: 96px; --gn-space-128: 128px;
   --gn-page-inset: 48px; --gn-section-space: 96px;
@@ -38,9 +38,33 @@
 }
 @media (max-width: 639px) {
   :root { --gn-page-inset: 20px; --gn-section-space: 56px; }
+  /* Long source identifiers, publication titles and action labels must still
+     fit their columns at 200% text size. Keep normal word boundaries first. */
+  main { overflow-wrap: anywhere; }
+  main [data-slot="button"] { max-width: 100%; padding-inline: min(4vw, 1rem); }
+  main select { text-overflow: ellipsis; }
   .gn-premium-hero h1 { font-size: 2.25rem; line-height: 1.08; }
   .gn-premium-hero [data-hero-body] { font-size: 1rem; }
   .gn-hero-actions > [data-slot="button"] { width: 100%; min-height: 48px; }
   .gn-breadcrumbs + .gn-premium-hero { margin-top: 40px; }
 }
 @media (max-width: 359px) { :root { --gn-page-inset: 16px; } .gn-premium-hero h1 { font-size: 2.125rem; line-height: 1.12; } }
+
+/* Once the focus trap is active the drawer owns the entire header area.
+   The native details toggle stays reachable without scripting. */
+#mobile-site-navigation[aria-modal="true"],
+[data-mobile-menu]:has([aria-modal="true"]) > div[aria-hidden="true"] { top: 0; }
+#site-header:has(#mobile-site-navigation[aria-modal="true"]) > div > [data-gn-logo-trigger] { visibility: hidden; }
+
+.gn-reading-room {
+  --foreground: var(--gn-paper-ink); --muted-foreground: var(--gn-paper-secondary);
+  --gn-interaction-amber: var(--gn-paper-ink);
+  --primary: var(--gn-paper-orange); --divider: #b8bbb8; --border: var(--divider); --surface-2: #dadbd6;
+  background: var(--gn-paper); color: var(--foreground);
+}
+.gn-reading-room :focus-visible { outline: 2px solid var(--gn-paper-orange); outline-offset: 3px; }
+.gn-decision-chapter { display: grid; gap: 32px; }
+@media (min-width: 1120px) {
+  .gn-decision-chapter { grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: 32px 64px; align-items: start; }
+  .gn-decision-chapter > a { grid-column: 2; justify-self: start; }
+}

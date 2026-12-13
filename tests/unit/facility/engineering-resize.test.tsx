@@ -1,7 +1,8 @@
 import { act, cleanup, render } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
-import { BoxGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, OrthographicCamera, PerspectiveCamera, Frustum, Matrix4, Scene } from "three"
+import { BoxGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, OrthographicCamera, PerspectiveCamera, Frustum, Matrix4, Scene } from "three"
 import type { FacilityCanvasProps, FacilityVisualRelease } from "@/types/facility"
+import { createInspectionLight } from "@/lib/facility/inspection-light"
 import type { FacilityModel } from "@/lib/facility/asset-runtime"
 import type { ScheduledFrame } from "@/lib/facility/frame-policy"
 import type { StagedFacility } from "@/lib/facility/render-session"
@@ -256,7 +257,9 @@ it("uses one rack session for reversible joints, stationary tray camera, hidden 
 
 it("guards a service close-up with actual joints, keeps parts still through both camera moves and reuses one scene", async () => {
   const overview = model(), rack = model(true), camera = new OrthographicCamera(), scene = new Scene(), door = new Group(), tray = new Group()
-  const permanent = new Mesh((rack.probe as Mesh).geometry, (rack.probe as Mesh).material)
+  const cue = Object.assign(createInspectionLight({ version: 1, attribute: "_GN_INSPECT", normalization: 2, gain: .5, maxDirectionalMix: .18 }), { receiver: new MeshStandardMaterial() })
+  rack.engineering!.inspection = cue
+  const permanent = new Mesh((rack.probe as Mesh).geometry, cue.receiver)
   rack.scene.add(door, tray, permanent); rack.ids.set("door", door); rack.ids.set("tray", tray)
   rack.statistics = { estimatedBytes: 1000, peakEstimatedBytes: 1000, environmentBytes: 0, materials: 1 }
   rack.metadata.specimen!.rackMotion = {
@@ -290,24 +293,47 @@ it("guards a service close-up with actual joints, keeps parts still through both
   request(service); frame(0); request(detail)
   expect(rack.ids.get("panel")!.visible).toBe(false)
   frame(.21); expect(tray.position.z).toBeCloseTo(.18); expect(camera.position.toArray()).not.toEqual(wholeCamera)
+  expect(cue.amount).toBe(0)
   request(closed)
   expect(onAssetState).toHaveBeenLastCalledWith(expect.objectContaining({ phase: "failed" }))
   expect(tray.position.z).toBeCloseTo(.18)
   frame(.21)
   expect(onAssetState).toHaveBeenLastCalledWith({ phase: "ready", view: detail })
-  request(returning); frame(.21); request(closed)
+  expect(cue.amount).toBe(0)
+  const detailCamera = camera.position.toArray()
+  frame(.03)
+  expect(cue.amount).toBeGreaterThan(0); expect(cue.amount).toBeLessThan(1)
+  expect(camera.position.toArray()).toEqual(detailCamera)
+  request(returning)
+  expect(cue.amount).toBe(0)
+  frame(.21); request(closed)
   expect(onAssetState).toHaveBeenLastCalledWith(expect.objectContaining({ phase: "failed" }))
   expect(tray.position.z).toBeCloseTo(.18); frame(.21)
   expect(camera.position.toArray()).toEqual(wholeCamera)
   expect(onAssetState).toHaveBeenLastCalledWith({ phase: "ready", view: returning })
   request(detail, { reducedMotion: true }); frame(0)
   expect(onAssetState).toHaveBeenLastCalledWith({ phase: "ready", view: detail })
+  expect(cue.amount).toBe(0); frame(0)
+  expect(cue.amount).toBe(1); expect([...cue.weights]).toEqual([0, 1, 0])
   request(returning, { paused: true }); frame(0)
+  expect(cue.amount).toBe(0); expect([...cue.weights]).toEqual([0, 0, 0])
   expect(camera.position.toArray()).toEqual(wholeCamera)
   request(closed); frame(.48); frame(.42)
   expect(tray.position.z).toBe(0); expect(door.quaternion.w).toBe(1)
   expect(driver.stage).toHaveBeenCalledOnce(); expect(driver.replace).toHaveBeenCalledOnce()
   expect(rack.dispose).not.toHaveBeenCalled(); expect(props.onFailure).not.toHaveBeenCalled()
+
+  request(service, { reducedMotion: true }); frame(0)
+  request(detail, { reducedMotion: true }); frame(0); frame(0)
+  expect(cue.amount).toBe(1)
+  const { domElement } = driver.three.gl as { domElement: HTMLCanvasElement }
+  act(() => { domElement.dispatchEvent(new Event("webglcontextlost", { cancelable: true })) })
+  expect(props.onFailure).toHaveBeenCalledOnce()
+  expect(cue.amount).toBe(0); frame(0)
+  expect([...cue.weights]).toEqual([0, 0, 0])
+  rendered.unmount()
+  expect(rack.dispose).toHaveBeenCalledOnce()
+  cue.receiver.dispose()
 })
 
 

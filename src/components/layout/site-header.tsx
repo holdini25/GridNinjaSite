@@ -176,7 +176,7 @@ function DesktopNavigation() {
           return (
             <a
               key={item.href}
-              href={item.href}
+              href={item.href} data-sample-brief={item.href === "/demo#decision-brief" || undefined}
               data-nav-direct
               data-nav-active="false"
               suppressHydrationWarning
@@ -242,9 +242,9 @@ function MobileNavigation() {
       <summary
         aria-label="Open navigation"
         aria-controls="mobile-site-navigation"
-        className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-border bg-surface-2 text-foreground transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden"
+        className="inline-flex size-[44px] cursor-pointer list-none items-center justify-center rounded-lg border border-border bg-surface-2 text-foreground transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden"
       >
-        <HeaderIcon name="menu" className="size-4" />
+        <HeaderIcon name="menu" className="size-[16px]" />
       </summary>
       <div aria-hidden="true" className="fixed inset-x-0 top-[70px] bottom-0 z-0 bg-black/65" />
       <div
@@ -270,7 +270,7 @@ function MobileNavigation() {
               return (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={item.href} data-sample-brief={item.href === "/demo#decision-brief" || undefined}
                   data-nav-direct
                   data-nav-active="false"
               suppressHydrationWarning
@@ -334,7 +334,7 @@ export function SiteHeader({ logo }: { logo: ReactNode }) {
   return (
     <header id="site-header" className="sticky top-0 z-50 h-[70px] border-b border-divider bg-background/98 px-3 sm:px-5 lg:px-6">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3">
-        <a href="/" aria-label="GridNinja home" data-gn-logo-trigger className="flex min-h-11 w-40 min-w-11 shrink items-center [container-name:header-brand] [container-type:inline-size]">{logo}</a>
+        <a href="/" aria-label="GridNinja home" data-gn-logo-trigger className="flex min-h-[44px] w-40 min-w-[44px] shrink items-center [container-name:header-brand] [container-type:inline-size]">{logo}</a>
         <DesktopNavigation />
         <div className="flex shrink-0 items-center gap-2">
           <a

@@ -178,3 +178,28 @@ describe("route-owned visual styles", () => {
     }
   })
 })
+
+describe("the isolated Contact utility bundle", () => {
+  function contactFixture(extra: string) {
+    return fixture({
+      "scripts/css/style-boundaries.json": "[]",
+      "public/header-controls.mjs": "",
+      "src/pages/_app.tsx": 'import "./contact.css"; export {}',
+      "src/pages/contact.tsx": 'import "../components/fields"; export {}',
+      "src/components/fields.tsx": 'export const load = () => import("./verification")',
+      "src/components/verification.tsx": 'export const Verify = () => <div className="p-4" />',
+      "src/pages/contact.css": `@import "tailwindcss" source(none);
+        @source "../../public/header-controls.mjs"; @source "./";
+        @source "../components/fields.tsx"; ${extra}`,
+    })
+  }
+
+  it("requires the lazy verification UI even when it is absent at first paint", () => {
+    expect(() => validateCssSources(contactFixture(""))).toThrow("Contact stylesheet omits reachable source src/components/verification.tsx")
+    expect(validateCssSources(contactFixture('@source "../components/verification.tsx";')).routeStyles["src/pages/contact.tsx"]).toContain("src/pages/contact.css")
+  })
+
+  it("forbids subtractive scanning on the isolated entry", () => {
+    expect(() => validateCssSources(contactFixture('@source not "../components/verification.tsx";'))).toThrow("Contact sources must be explicit paths")
+  })
+})

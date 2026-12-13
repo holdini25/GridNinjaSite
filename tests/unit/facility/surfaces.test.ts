@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { BoxGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, ShaderLib, SRGBColorSpace, Texture, type WebGLRenderer } from "three"
+import { BoxGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, ShaderLib, SRGBColorSpace, Texture, Uint8BufferAttribute, type WebGLRenderer } from "three"
 import type { FacilityRenderProfile, FacilitySceneMetadata, FacilitySurfaceProfile } from "@/types/facility"
 import { bindEngineeringMaterials, configureSurfaceSampling } from "@/lib/facility/engineering-materials"
 import { preflightSurfaceContract, surfaceTextureBytes } from "@/lib/facility/surface-contract"
@@ -59,6 +59,49 @@ describe("versioned surface shader", () => {
     expect(bindings.surfaces!.textures).toHaveLength(2)
     expect(model.material.customProgramCacheKey()).toBe("gridninja-pbr-semantic-v2-1-1-opaque")
     model.dispose()
+  })
+
+  it("mixes normalized inspection irradiance in one program and isolates shared batches", () => {
+    const model = fixture(), unrelated = fixture(), shared = new BoxGeometry()
+    model.scene.add(new Mesh(shared, model.material), unrelated.scene)
+    const count = model.geometry.getAttribute("position").count
+    const field = new Uint8BufferAttribute(new Uint8Array(count * 4).fill(255), 4, true)
+    model.geometry.setAttribute("_gn_inspect", field)
+    const profile: FacilitySurfaceProfile = {
+      ...surfaces, pipeline: "pbr-semantic-inspection-v1",
+      inspectionLight: { version: 1, attribute: "_GN_INSPECT", normalization: 2, gain: .5, maxDirectionalMix: .18 },
+    }
+    const metadata = { specimen: { kind: "rack", parts: [], rackMotion: { version: 1, serviceDetail: {} } } } as unknown as FacilitySceneMetadata
+    const { inspection, surfaces: bound } = bindEngineeringMaterials(model.scene, metadata, engineering, profile)
+    const shader = model.compile()
+    expect(bound?.textures).toHaveLength(4)
+    expect(model.geometry.getAttribute("_gn_inspect")).toBe(field)
+    expect(shared.getAttribute("_gn_inspect").normalized).toBe(true)
+    expect(shared.getAttribute("_gn_inspect").array).toEqual(new Uint8Array(count * 4))
+    expect(shader.uniforms).toHaveProperty("gnInspectionWeights.value", inspection!.weights)
+    expect(shader.vertexShader).toContain("_gn_inspect.a * dot(_gn_inspect.rgb, gnInspectionWeights)")
+    expect(shader.fragmentShader).toContain("BRDF_Lambert(material.diffuseContribution) * vGnInspection")
+    expect(model.material.customProgramCacheKey()).not.toBe(unrelated.material.customProgramCacheKey())
+    expect(unrelated.compile().vertexShader).not.toContain("gnInspection")
+    expect(unrelated.geometry.hasAttribute("_gn_inspect")).toBe(false)
+
+    expect(inspection!.sample(false, "GN_RACK_POWER", 1)).toBe(false)
+    expect([...inspection!.weights]).toEqual([0, 0, 0])
+    expect(inspection!.sample(true, "GN_RACK_POWER", .5)).toBe(true)
+    expect(inspection!.amount).toBe(.5)
+    expect(inspection!.sample(true, "GN_RACK_POWER", 1)).toBe(false)
+    expect(inspection!.weights).toEqual(new Float32Array([0, .82, .18]))
+    inspection!.sample(true, "GN_RACK_FRAME", 1)
+    expect(inspection!.weights).toEqual(new Float32Array([.18, .82, 0]))
+    inspection!.sample(true, "GN_RACK_TRAY", 1)
+    expect([...inspection!.weights]).toEqual([0, 1, 0])
+    inspection!.clear()
+    expect(inspection!.amount).toBe(0)
+    expect([...inspection!.weights]).toEqual([0, 0, 0])
+    model.geometry.deleteAttribute("_gn_inspect")
+    shared.deleteAttribute("_gn_inspect")
+    expect(() => bindEngineeringMaterials(model.scene, metadata, engineering, profile)).toThrow("inspection_binding")
+    shared.dispose(); model.dispose(); unrelated.dispose()
   })
 
   it("shares structurally identical programs while retaining independent profile uniforms", () => {

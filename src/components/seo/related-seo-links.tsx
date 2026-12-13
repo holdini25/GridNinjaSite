@@ -15,7 +15,7 @@ export function RelatedSeoLinks({ path }: { path: PublicPath }) {
     <SectionShell>
       <section
         aria-labelledby={`related-seo-${route.key}`}
-        className="rounded-xl border border-border/70 bg-surface px-6 py-7"
+        className="rounded-xl border border-border/70 bg-surface px-[min(5vw,1.5rem)] py-7"
         data-seo-related-source={route.path}
         data-seo-related-paths={JSON.stringify(relatedRoutes.map(related => related.path))}
         data-seo-route-tier={route.tier}
@@ -27,13 +27,13 @@ export function RelatedSeoLinks({ path }: { path: PublicPath }) {
         >
           Continue the proof path
         </h2>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {relatedRoutes.map((relatedRoute) => (
             <li key={relatedRoute.path}>
               <Link
                 href={relatedRoute.path}
                 prefetch={false}
-                className="block h-full rounded-xl border border-border/70 bg-background/35 px-5 py-5 transition-colors hover:border-primary/45 hover:bg-primary/5"
+                className="block h-full rounded-xl border border-border/70 bg-background/35 px-[min(4vw,1.25rem)] py-5 transition-colors hover:border-primary/45 hover:bg-primary/5"
                 data-seo-related-target={relatedRoute.path}
               >
                 <span className="font-medium text-foreground">

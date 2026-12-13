@@ -80,6 +80,10 @@ describe("cinematic publication integrity", () => {
   })
   it("validates the default registered production bytes without a preview switch", async () => {
     expect(await selectedCinematicIdentity({ env: { VERCEL: "1" } })).toEqual({
+      selectedRelease: "cinematic-v2", mode: "auto", preview: false,
+      manifestSha256: "c5c90bc3b0c798a4dbb13d4908ecfae2a9a21c19eca7904d58acbd8d13c83f12",
+    })
+    expect(await selectedCinematicIdentity({ env: { CINEMATIC_ASSET_RELEASE: "cinematic-v1", VERCEL: "1" } })).toEqual({
       selectedRelease: "cinematic-v1", mode: "auto", preview: false,
       manifestSha256: "b19c53acb14dd4a0318696a18de6b706b97061f1887fcbbf4edca23190dd3a3c",
     })

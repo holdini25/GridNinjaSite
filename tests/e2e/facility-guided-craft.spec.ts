@@ -1,10 +1,12 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
+import { validateSelectedFacility } from "../../scripts/facility/build-selection.mjs"
 import { openAssessmentControls, scrollFacilityIntoView } from "../support/facility-viewer"
 
 type GuidedSnapshot = {
   hiddenFrameCount: number
   view: { kind: "overview" | "specimen"; detail?: string }
   rackMotion: { door: number; tray: number; cutaway: boolean; moving: boolean }
+  inspectionLight?: { amount: number; weights: number[] }
   cameraPosition: number[]
   cameraTarget: number[]
   cameraFrustum: number[]
@@ -64,15 +66,24 @@ test("guided rack service preserves pose, evidence, one canvas and explicit deta
   page.on("request", request => { if (new URL(request.url()).pathname.endsWith(".glb")) requests.push(request.url()) })
   const rack = await openRack(page)
   const baseline = await publicationIdentity(page), url = page.url(), oldCanvas = await rack.canvas.elementHandle()
+  const { manifest } = await validateSelectedFacility()
+  await expect(rack.inspector).toHaveAttribute("data-release", manifest.release)
+  const surfaces = manifest.specimens?.rack?.profile.surfaces
+  const calibration = surfaces?.pipeline === "pbr-semantic-inspection-v1" ? surfaces.inspectionLight : undefined
+  const unlit = calibration ? { amount: 0, weights: [0, 0, 0] } : undefined
   const wholeFrame = framing(await snapshot(rack.canvas)), downloads = [...requests]
   await extendRack(rack)
   expect(framing(await snapshot(rack.canvas))).toEqual(wholeFrame)
+  expect((await snapshot(rack.canvas)).inspectionLight).toEqual(unlit)
+  await page.mouse.move(0, 0) // Center contribution without a hovered assembly part.
   await rack.primary.focus()
   await rack.primary.press("Enter")
   await expect(rack.stage).toHaveAttribute("data-specimen-detail", "service-connection")
   await expect(rack.primary).toHaveAccessibleName("Return to whole assembly")
   expect((await snapshot(rack.canvas)).rackMotion).toMatchObject({ door: 1, tray: 1, cutaway: true, moving: false })
   expect(framing(await snapshot(rack.canvas))).not.toEqual(wholeFrame)
+  const illuminated = calibration ? { amount: 1, weights: [0, Math.fround(calibration.normalization * calibration.gain), 0] } : undefined
+  await expect.poll(async () => (await snapshot(rack.canvas)).inspectionLight).toEqual(illuminated)
   for (const name of ["Close door", "Retract server tray", "Restore side panel"]) {
     await expect(rack.controls.getByRole("button", { name, exact: true })).toHaveCount(0)
   }
@@ -101,6 +112,7 @@ test("guided rack service preserves pose, evidence, one canvas and explicit deta
   })).toBe(true)
   expect((await snapshot(rack.canvas)).rackMotion).toMatchObject({ door: 1, tray: 1, cutaway: true, moving: false })
   expect(framing(await snapshot(rack.canvas))).toEqual(wholeFrame)
+  expect((await snapshot(rack.canvas)).inspectionLight).toEqual(unlit)
   await rack.primary.press("Enter")
   await expect(rack.primary).toHaveAccessibleName("Close door")
   await rack.primary.press("Enter")

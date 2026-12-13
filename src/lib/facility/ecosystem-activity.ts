@@ -42,8 +42,8 @@ export function ecosystemHash(seed: number, index: number) {
   return ((value ^ value >>> 15) >>> 0) / 4294967296
 }
 
-/** Rack-local activity uses existing four-lamp bindings: three activity lamps
- * and one steady lamp. At most three candidates can overlap, even after a seek. */
+/** Two independent bursts fit each 2.4 s ambient rack visit. Sampling a burst
+ * directly keeps pauses, story seeks and dropped frames free of catch-up work. */
 export function sampleEcosystemLeds(seconds: number, moving: boolean, seed: number, rack: number, output: Float32Array, resting = .12, steady = .5, peak = 1) {
   const count = output.length / 3
   for (let index = 0; index < count; index++) {
@@ -51,14 +51,26 @@ export function sampleEcosystemLeds(seconds: number, moving: boolean, seed: numb
     output[index * 3] = output[index * 3 + 1] = output[index * 3 + 2] = value
   }
   if (!moving || !Number.isFinite(seconds) || seconds < 0 || !Number.isInteger(rack) || rack < 0 || rack * 4 + 3 >= count) return
-  const event = Math.floor(seconds / .13)
-  for (let candidate = Math.max(0, event - 2); candidate <= event; candidate++) {
-    const start = candidate * .13 + ecosystemHash(seed, candidate) * .04
-    const duration = .12 + ecosystemHash(seed ^ 0x4172, candidate) * .06
-    const phase = (seconds - start) / duration
+  const burst = Math.floor(seconds / 1.2)
+  const pulses = 2 + Math.floor(ecosystemHash(seed ^ 0x91af, burst) * 5)
+  // Shorter bursts have more room to drift. The latest possible onset is
+  // 840 ms and the earliest next one is 1,220 ms, leaving ≥200 ms at rest.
+  const delay = .02 + ecosystemHash(seed ^ 0xb1f3, burst) * (.08 + (6 - pulses) * .1)
+  const elapsed = seconds - burst * 1.2 - delay
+  const slot = Math.floor(elapsed / .14)
+  if (slot < 0 || slot > pulses) return
+  // Pick one of six lamp orders per burst. Jitter leaves 100–180 ms between
+  // onsets and ≥380 ms between repeats of a lamp (≤3 pulses per second).
+  const order = Math.floor(ecosystemHash(seed ^ 0x1dc5, burst) * 6)
+  for (let index = Math.max(0, slot - 1); index <= slot && index < pulses; index++) {
+    const event = burst * 6 + index
+    const start = index * .14 + ecosystemHash(seed, event) * .04
+    const duration = .12 + ecosystemHash(seed ^ 0x4172, event) * .06
+    const phase = (elapsed - start) / duration
     if (phase < 0 || phase >= 1) continue
-    // A 3-slot cycle prevents consecutive events from retriggering the same lamp.
-    const led = rack * 4 + candidate % 3, strength = resting + Math.sin(Math.PI * phase) ** 2 * (peak - resting)
+    const led = rack * 4 + (order + (order < 3 ? index : 2 * index)) % 3
+    const gain = .65 + .35 * ecosystemHash(seed ^ 0x6af3, event)
+    const strength = resting + Math.sin(Math.PI * phase) ** 2 * gain * (peak - resting)
     output[led * 3] = output[led * 3 + 1] = output[led * 3 + 2] = strength
   }
 }

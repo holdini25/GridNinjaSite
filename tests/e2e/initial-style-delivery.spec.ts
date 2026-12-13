@@ -125,3 +125,28 @@ for (const javaScriptEnabled of [true, false]) {
     }
   })
 }
+
+test("brief links stay legible on paper through keyboard focus and pointer hover", async ({ page }) => {
+  await page.goto("/evidence")
+  const paper = page.locator(".gn-reading-room").filter({ has: page.locator("#published-assessment-heading") })
+  const brief = paper.getByRole("link", { name: "Read fixture A brief", exact: true })
+  const background = luminance(await paper.evaluate(node => getComputedStyle(node).backgroundColor))
+  const expectContrast = async () => {
+    const foreground = luminance(await brief.evaluate(node => getComputedStyle(node).color))
+    expect((background + .05) / (foreground + .05)).toBeGreaterThanOrEqual(4.5)
+  }
+  await expectContrast()
+  // Enter keyboard navigation mode before moving to the publication link.
+  await page.keyboard.press("Tab")
+  await brief.focus()
+  await expect(brief).toBeFocused()
+  await expect(brief).toHaveCSS("color", "rgb(26, 32, 38)")
+  await expectContrast()
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await page.keyboard.press("Tab")
+    await expect(brief).not.toBeFocused()
+    await brief.hover()
+    await expect(brief).toHaveCSS("color", "rgb(26, 32, 38)")
+    await expectContrast()
+  }
+})

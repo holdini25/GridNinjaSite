@@ -7,10 +7,9 @@ export type AssessmentOfferSummaryProps = { variant: "compact" | "full"; heading
 
 export function AssessmentOfferSummary({ variant, headingId }: AssessmentOfferSummaryProps) {
   if (variant === "compact") return <div data-assessment-offer="compact" role="group" aria-labelledby={headingId}>
-    <p className="gn-home-scope-lead">Agree the decision, evidence and responsibilities before analysis begins.</p>
     <dl><div><dt>You bring</dt><dd>{assessmentOffer.bring}</dd></div><div><dt>You receive</dt><dd>{assessmentOffer.receive}</dd></div></dl>
     <p className="gn-home-scope-note">{assessmentOffer.agreement} {assessmentOffer.privacy}</p>
-    <div className="gn-home-scope-links"><Link href="/assessment#deliverables" prefetch={false} data-seo-related-target="/assessment">Review the deliverables <span aria-hidden="true">→</span></Link><Link href="/data-handling" prefetch={false}>Data handling and permissions <span aria-hidden="true">→</span></Link></div>
+    <div className="gn-home-scope-links"><Link href="/data-handling" prefetch={false}>Data handling and permissions <span aria-hidden="true">→</span></Link></div>
   </div>
 
   return <aside aria-labelledby={headingId} className="min-w-0 space-y-4" data-assessment-offer="full">

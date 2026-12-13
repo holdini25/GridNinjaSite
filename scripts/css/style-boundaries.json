@@ -1,4 +1,5 @@
 [
+  { "component": "src/components/assessment/capacity-scale.tsx", "stylesheet": "src/components/assessment/capacity-scale.css" },
   { "component": "src/components/marketing/civic-composition.tsx", "stylesheet": "src/components/marketing/premium-visuals.css" },
   { "component": "src/components/marketing/authority-composition.tsx", "stylesheet": "src/components/marketing/premium-visuals.css" },
   { "component": "src/components/marketing/editorial-thumbnail.tsx", "stylesheet": "src/components/marketing/premium-visuals.css" },

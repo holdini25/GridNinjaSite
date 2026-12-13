@@ -18,16 +18,25 @@ const cameraSchema = z.object({ camera: tuple, target: tuple, padding: z.number(
   if (camera.projection !== "perspective" && camera.fov !== undefined) context.addIssue({ code: "custom", message: "Field of view requires perspective projection" })
 })
 export const equipmentIndexSchema = z.object({ schemaVersion: z.literal("facility-equipment-index.v1"), equipment: z.array(z.object({ id: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/), label: z.string().min(1).max(100), system: z.enum(["power", "cooling", "storage", "workloads"]), role: z.string().min(1).max(256), bounds: boundsSchema }).strict()).min(1).max(96) }).strict().refine(value => new Set(value.equipment.map(item => item.id)).size === value.equipment.length, "Duplicate public equipment identity")
+const surfaceSchema = z.object({
+  version: z.literal(1), pipeline: z.literal("pbr-semantic-v2"), uvSet: z.literal(0), maxTextureBytes: z.literal(3145728),
+  equipmentEdge: z.object({ version: z.literal(1), viewDirection: z.literal("projection-correct"), exponent: z.number().min(1).max(8), intensity: z.number().min(0).max(.1) }).strict().optional(),
+}).strict()
+const rackSurfaceSchema = surfaceSchema.extend({
+  pipeline: z.literal("pbr-semantic-inspection-v1"),
+  inspectionLight: z.object({
+    version: z.literal(1), attribute: z.literal("_GN_INSPECT"),
+    normalization: z.number().finite().positive().max(1024),
+    gain: z.number().positive().max(4), maxDirectionalMix: z.number().positive().max(.18),
+  }).strict(),
+})
 export const profileSchema = z.object({
   camera: tuple, target: tuple, padding: z.number().min(1).max(2), framing: z.literal("projected-geometry").optional(), background: color, exposure: z.number().positive().max(4),
   colorSpace: z.literal("srgb"), toneMapping: z.literal("aces-filmic"),
   inspection: z.object({ version: z.literal(1), fitSubjects: z.object({ overview: boundsSchema, "air-path": boundsSchema }).strict(), mobile: cameraSchema.optional(), mobileRackAspect: z.number().min(.7).max(1.5).optional(), details: z.object({ rack: cameraSchema, "air-path": cameraSchema }).strict() }).strict().superRefine((inspection, context) => {
     if (inspection.mobile?.projection === "perspective" || Object.values(inspection.details).some(camera => camera.projection !== "perspective" || camera.fov !== 32 || camera.padding !== 1.12)) context.addIssue({ code: "custom", message: "Inspection requires orthographic mobile framing and 32-degree perspective details with 12% padding" })
   }).optional(),
-  surfaces: z.object({
-    version: z.literal(1), pipeline: z.literal("pbr-semantic-v2"), uvSet: z.literal(0), maxTextureBytes: z.literal(3145728),
-    equipmentEdge: z.object({ version: z.literal(1), viewDirection: z.literal("projection-correct"), exponent: z.number().min(1).max(8), intensity: z.number().min(0).max(.1) }).strict().optional(),
-  }).strict().optional(),
+  surfaces: z.discriminatedUnion("pipeline", [surfaceSchema, rackSurfaceSchema]).optional(),
   ecosystem: z.object({
     version: z.literal(1), seed: z.number().int().min(1).max(0xffffffff),
     ambientIntervalSeconds: interval(12, 18), sequenceSeconds: z.number().min(6).max(10),
@@ -58,6 +67,7 @@ export const profileSchema = z.object({
   if (profile.lighting.finite && (!profile.engineering || profile.lighting.directional.length > 3)) context.addIssue({ code: "custom", message: "Finite light requires engineering ownership and at most three directional sources" })
   if (profile.inspection && !profile.engineering) context.addIssue({ code: "custom", message: "Inspection cameras require the engineering session" })
   if (profile.surfaces && !profile.engineering) context.addIssue({ code: "custom", message: "Surface pipeline requires semantic engineering bindings" })
+  if (profile.surfaces?.inspectionLight && profile.ecosystem) context.addIssue({ code: "custom", message: "The inspection light belongs to a rack specimen" })
   if (profile.ecosystem && (!profile.surfaces || !profile.engineering)) context.addIssue({ code: "custom", message: "Ecosystem requires the surface and engineering pipelines" })
 })
 const binding = z.object({ root: z.string(), accent: z.string(), pick: z.string() }).strict()
@@ -76,6 +86,8 @@ export const manifestSchema = z.object({
 }).strict().superRefine((manifest, context) => {
   const problem = message => context.addIssue({ code: "custom", message })
   if (manifest.profile.inspection && !manifest.equipmentIndex) problem("Inspection requires the authored public equipment index")
+  if (manifest.profile.surfaces?.inspectionLight || manifest.specimens?.cooling?.profile.surfaces?.inspectionLight) problem("Inspection lighting is limited to the rack specimen")
+  if (manifest.specimens?.rack?.profile.surfaces?.inspectionLight && (!manifest.profile.surfaces || !manifest.source.derivation)) problem("Inspection lighting requires the shared surface atlas and a verified parent")
   const files = manifest.files.map(file => file.file)
   const expected = expectedReleaseFiles(manifest)
   if (files.length !== new Set(files).size || [...files].sort().join("|") !== expected.sort().join("|")) problem("Release must contain exactly its complete unique allowlisted files")

@@ -52,6 +52,64 @@ describe("one deterministic ecosystem presentation", () => {
     expect(seen.size).toBe(3); sampleEcosystemLeds(99, false, profile.seed, 3, a); expect(new Set(a)).toEqual(new Set([.5]))
     sampleEcosystemLeds(.5, true, profile.seed, 3, a); sampleEcosystemLeds(.5, true, profile.seed, 3, b); expect(a).toEqual(b)
   })
+  it.each([profile.seed, 0, 0xffffffff])("mixes short bursts with quiet gaps and limits each lamp in every rolling second (seed %i)", seed => {
+    const leds = new Float32Array(144)
+    const starts: number[][] = [[], [], []], durations: number[] = [], peaks: number[] = []
+    const current = [0, 0, 0]
+    let quiet = 0, longestRest = 0, concurrent = 0
+    for (let ms = 0; ms < 24000; ms++) {
+      sampleEcosystemLeds(ms / 1000, true, seed, 0, leds)
+      let lit = 0
+      for (let lamp = 0; lamp < 3; lamp++) {
+        const brightness = leds[lamp * 3]
+        if (brightness > .12001) {
+          if (!current[lamp]) starts[lamp].push(ms)
+          current[lamp] = Math.max(current[lamp], brightness)
+          lit++
+        } else if (current[lamp]) {
+          durations.push(ms - starts[lamp].at(-1)!)
+          peaks.push(current[lamp])
+          current[lamp] = 0
+        }
+      }
+      concurrent = Math.max(concurrent, lit)
+      quiet = lit ? 0 : quiet + 1
+      longestRest = Math.max(longestRest, quiet)
+    }
+    expect(concurrent).toBeGreaterThan(1)
+    expect(concurrent).toBeLessThanOrEqual(engineering.activity.maxPulses)
+    expect(longestRest).toBeGreaterThan(500)
+    expect(longestRest).toBeLessThan(1800)
+    expect(Math.max(...peaks)).toBeLessThanOrEqual(engineering.activity.peak)
+    expect(Math.max(...peaks) - Math.min(...peaks)).toBeGreaterThan(.2)
+    // The threshold crossing on either side can fall between 1 ms samples.
+    expect(Math.min(...durations)).toBeGreaterThanOrEqual(engineering.activity.pulseMs[0] - 1)
+    expect(Math.max(...durations)).toBeLessThanOrEqual(engineering.activity.pulseMs[1] + 1)
+    for (const times of starts) {
+      expect(times.length).toBeGreaterThan(3)
+      for (let i = 3; i < times.length; i++) expect(times[i] - times[i - 3]).toBeGreaterThan(1000)
+    }
+  })
+  it("follows authored rack anchors after a delayed sample, a pause and a backwards seek", () => {
+    const data = topology(), racks = data.ecosystem!.racks
+    const first = racks[0].ledIndices
+    racks[0].ledIndices = racks[8].ledIndices
+    racks[8].ledIndices = first
+    const activity = createEcosystemActivity(data, profile, vi.fn())
+    const leds = new Float32Array(144), expected = new Float32Array(144)
+    activity.command(command({ chapter: null, playing: false }))
+    activity.focus({ system: "workloads", equipmentId: "rack-00" }, 0)
+    let sawPulse = false
+    for (const seconds of [.2, 1.25, 84.15, .2, 3.7]) {
+      activity.sample(0, seconds, true, leds)
+      sampleEcosystemLeds(seconds, true, profile.seed, 8, expected)
+      expect(leds).toEqual(expected)
+      sawPulse ||= leds.some(value => value > .5)
+      activity.sample(0, seconds, false, leds)
+      expect(new Set(leds)).toEqual(new Set([.5]))
+    }
+    expect(sawPulse).toBe(true)
+  })
   it("plays six chapters in24seconds, preserves pause position, and seeks only with seekRevision", () => {
     const checkpoint = vi.fn(), activity = createEcosystemActivity(topology(), profile, checkpoint), leds = new Float32Array(144)
     activity.command(command()); activity.sample(2, 2, true, leds)

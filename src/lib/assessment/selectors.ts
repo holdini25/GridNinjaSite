@@ -33,7 +33,8 @@ export function selectCapacityComparison(record: AssessmentRecord) {
     { id: "modeled", label: record.revisedProfile ? "Recorded revision" : "Modeled eligible", valueKW: record.modeledEligible.status === "known" ? record.modeledEligible.valueKW : null },
     ...(record.minimumViableIncrementKW === null ? [] : [{ id: "minimum", label: "Recorded minimum", valueKW: record.minimumViableIncrementKW }]),
   ]
-  const maximumKW = Math.max(1, ...rows.map(row => row.valueKW ?? 0))
+  // A–D share the published 7 MW domain, including the smaller request.
+  const maximumKW = Math.max(7_000, ...rows.map(row => row.valueKW ?? 0))
   return { rows, maximumKW, requestDifferenceKW: record.modeledEligible.status === "known" ? record.requestedProfile.incrementKW - record.modeledEligible.valueKW : null }
 }
 

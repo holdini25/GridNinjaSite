@@ -7,6 +7,8 @@ import { assessmentScopeHref } from "@/lib/marketing-journeys"
 
 import { SectionShell } from "./section-shell"
 
+const footerLinkClass = "inline-flex min-h-11 items-center text-sm leading-6 text-muted-foreground transition-colors hover:text-foreground"
+
 export function SiteFooter() {
   return (
     <footer className="gn-site-footer mt-24 border-t border-divider bg-background">
@@ -40,13 +42,9 @@ export function SiteFooter() {
               <ul className="space-y-2">
                 {group.links.map((link) => (
                   <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      prefetch={false}
-                      className="inline-flex min-h-11 items-center text-sm leading-6 text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link.label}
-                    </Link>
+                    {link.href === "/demo#decision-brief"
+                      ? <a href={link.href} data-sample-brief className={footerLinkClass}>{link.label}</a>
+                      : <Link href={link.href} prefetch={false} className={footerLinkClass}>{link.label}</Link>}
                   </li>
                 ))}
               </ul>

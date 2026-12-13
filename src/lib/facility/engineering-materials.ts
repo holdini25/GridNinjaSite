@@ -1,10 +1,12 @@
 import { Color, Float32BufferAttribute, Int8BufferAttribute, Mesh, MeshStandardMaterial, NoColorSpace, SRGBColorSpace, Vector2, type Object3D, type Texture, type WebGLRenderer } from "three"
 import type { FacilityEcosystemProfile, FacilityQuality, FacilityRenderProfile, FacilitySceneMetadata, FacilitySurfaceProfile } from "@/types/facility"
+import { bindInspectionLight } from "./inspection-light"
 
 export type EngineeringBindings = {
   equipmentWeights: Float32Array; routeWeights: Float32Array; routePhases: Float32Array
   ecosystem?: { equipment: Float32Array; routes: Float32Array; heat: Float32Array; routeFrom: Float32Array; routeTo: Float32Array; signals: Float32Array; traces: Float32Array; uniformVectors: number }
   surfaces?: { textures: Texture[]; maskedMaterials: MeshStandardMaterial[]; sampling: string }
+  inspection?: ReturnType<typeof bindInspectionLight>
 }
 
 /** Preserve material batches. Authored per-corner semantic IDs isolate actual equipment and routes. */
@@ -42,6 +44,10 @@ export function bindEngineeringMaterials(scene: Object3D, metadata: FacilityScen
     for (const route of metadata.topology.routes) signals[route.index] = route.medium === "water" ? 1 : route.medium === "air" ? 2 : route.medium === "reserve-illustrative" ? 3 : 0
     const traces = new Float32Array(16); traces[0] = traces[8] = -1
     bindings.ecosystem = { equipment: new Float32Array(equipmentSize), routes: new Float32Array(routeSize), heat: new Float32Array(equipmentSize), routeFrom: new Float32Array(routeSize).fill(1), routeTo: new Float32Array(routeSize), signals, traces, uniformVectors: equipmentSize / 2 + routeSize + 78 + (surfaces.equipmentEdge ? 2 : 0) }
+  }
+  if (surfaces?.inspectionLight) {
+    if (!compactRouteFallbacks || !metadata.specimen?.rackMotion?.serviceDetail || ecosystem) throw new Error("inspection_rack")
+    bindings.inspection = bindInspectionLight(scene, surfaces.inspectionLight)
   }
   if (surfaces) return bindSurfacePipeline(materials, bindings, profile, surfaces, ecosystem)
   for (const material of materials) {
@@ -95,8 +101,10 @@ function bindSurfacePipeline(materials: Set<MeshStandardMaterial>, bindings: Eng
     const feature = material.userData.gnCutoutMinFeatureTexels
     if (masked && (material.transparent || material.alphaTest !== .5 || material.userData.gnSurfaceRole !== "grille" || typeof feature !== "number" || !Number.isFinite(feature) || feature < 1 || feature > 16 || !dimensions?.width || !dimensions.height)) throw new Error("surface_cutout_binding")
     if (masked) maskedMaterials.push(material)
+    const inspection = bindings.inspection?.receiver === material ? bindings.inspection : undefined
     // All variable strengths are uniforms: equal topology shapes can safely share a program.
     const uniforms = {
+      ...(inspection ? { gnInspectionWeights: { value: inspection.weights } } : {}),
       ...(activity ? {
         gnEquipment: { value: activity.equipment }, gnRoutes: { value: activity.routes }, gnHeat: { value: activity.heat }, gnSignals: { value: activity.signals }, gnRouteFrom: { value: activity.routeFrom }, gnRouteTo: { value: activity.routeTo }, gnTraceSlots: { value: activity.traces },
         gnElectrical: { value: new Color(ecosystem!.colors.electrical) }, gnCooling: { value: new Color(ecosystem!.colors.cooling) }, gnHeatColor: { value: new Color(ecosystem!.colors.heat) },
@@ -169,6 +177,19 @@ totalEmissiveRadiance += gnHover * gnEquipmentWeight * gnEdge * gnEdgeIntensity;
 totalEmissiveRadiance += gnHover * gnEquipmentWeight * gnEdge * 0.065;`}
 ${activity ? "totalEmissiveRadiance += gnHeatColor * gnSurfaceDetail * gnThermalWeight * 0.045;" : ""}
 if (vGnIdentity.y >= 0.0) totalEmissiveRadiance += gnColor * gnSurfaceDetail * (gnBaseEmission + gnActiveEmission * 0.48 * max(gnRouteWeight, gnTrace * 0.75));`)
+      if (inspection) {
+        // RGB stores irradiance, A is a triangle-constant receiver mask.
+        // Add diffuse light after occlusion and before tone mapping, exactly once.
+        shader.vertexShader = replaceAnchor(shader.vertexShader, "#include <common>", `#include <common>
+attribute vec4 _gn_inspect;
+uniform vec3 gnInspectionWeights;
+varying float vGnInspection;`)
+        shader.vertexShader = replaceAnchor(shader.vertexShader, "#include <begin_vertex>", `#include <begin_vertex>
+vGnInspection = _gn_inspect.a * dot(_gn_inspect.rgb, gnInspectionWeights);`)
+        shader.fragmentShader = replaceAnchor(shader.fragmentShader, "#include <common>", "#include <common>\nvarying float vGnInspection;")
+        shader.fragmentShader = replaceAnchor(shader.fragmentShader, "#include <aomap_fragment>", `#include <aomap_fragment>
+reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseContribution) * vGnInspection;`)
+      }
       if (masked) shader.fragmentShader = replaceAnchor(shader.fragmentShader, "#include <alphatest_fragment>", `
 vec2 gnMaskTexel = vMapUv * gnMaskDimensions;
 float gnMaskFootprint = max(length(dFdx(gnMaskTexel)), length(dFdy(gnMaskTexel)));
@@ -177,7 +198,7 @@ float gnMaskUnresolved = smoothstep(gnMaskFeature * 0.5, gnMaskFeature, gnMaskFo
 diffuseColor.a = mix(diffuseColor.a, 1.0, gnMaskUnresolved);
 #include <alphatest_fragment>`)
     }
-    material.customProgramCacheKey = () => `gridninja-${activity ? "ecosystem-v1" : "pbr-semantic-v2"}-${equipmentCount}-${routeCount}-${masked ? "mask" : "opaque"}${edge ? "-edge-v1" : ""}`
+    material.customProgramCacheKey = () => `gridninja-${activity ? "ecosystem-v1" : "pbr-semantic-v2"}-${equipmentCount}-${routeCount}-${masked ? "mask" : "opaque"}${edge ? "-edge-v1" : ""}${inspection ? "-inspect-v1" : ""}`
     material.needsUpdate = true
   }
   bindings.surfaces = { textures: [...textures], maskedMaterials, sampling: "" }

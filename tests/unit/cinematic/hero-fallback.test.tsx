@@ -1,14 +1,20 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+import { HomeSelection } from "@/components/marketing/home-selection"
+import { selectCapacityDecision } from "@/lib/assessment/capacity-decision"
 import { FacilityHero } from "@/components/marketing/facility-hero"
 import { assessmentFixtures } from "@/content/assessments/fixtures"
 import type { FacilityVisualRelease } from "@/types/facility"
 
+const examples = {
+  a: selectCapacityDecision(assessmentFixtures.a), b: selectCapacityDecision(assessmentFixtures.b),
+  c: selectCapacityDecision(assessmentFixtures.c), d: selectCapacityDecision(assessmentFixtures.d),
+}
 const fallback = { posters: { desktop: { url: "/assets/facility/facility-v10/poster-desktop.webp" }, mobile: { url: "/assets/facility/facility-v10/poster-mobile.webp" } } } as FacilityVisualRelease
 
 describe("server-rendered cinematic unavailability", () => {
   it("explicitly identifies an unavailable configured animation while retaining a static illustration and authoritative decision", () => {
-    const html = renderToStaticMarkup(<FacilityHero record={assessmentFixtures.b} release={null} fallback={fallback} cinematicUnavailable />)
+    const html = renderToStaticMarkup(<HomeSelection examples={examples}><FacilityHero release={null} fallback={fallback} cinematicUnavailable /></HomeSelection>)
     expect(html).toContain("Animation unavailable. A static facility illustration is shown.")
     expect(html).toContain("/assets/facility/facility-v10/poster-desktop.webp")
     expect(html).toContain("7.0 MW"); expect(html).toContain("5.8 MW")
@@ -17,10 +23,10 @@ describe("server-rendered cinematic unavailability", () => {
     expect(html).not.toContain("<video")
   })
   it("does not claim a failure when cinema is unconfigured, or a surviving illustration when none exists", () => {
-    const ordinary = renderToStaticMarkup(<FacilityHero record={assessmentFixtures.b} release={null} fallback={fallback} />)
+    const ordinary = renderToStaticMarkup(<HomeSelection examples={examples}><FacilityHero release={null} fallback={fallback} /></HomeSelection>)
     expect(ordinary).not.toContain("Animation unavailable")
-    const absent = renderToStaticMarkup(<FacilityHero record={assessmentFixtures.b} release={null} fallback={null} cinematicUnavailable />)
-    expect(absent).toContain("Animation unavailable. The sample decision remains readable below.")
+    const absent = renderToStaticMarkup(<HomeSelection examples={examples}><FacilityHero release={null} fallback={null} cinematicUnavailable /></HomeSelection>)
+    expect(absent).toContain("Animation unavailable. The sample decision remains available.")
     expect(absent).not.toContain("A static facility illustration is shown")
   })
 })

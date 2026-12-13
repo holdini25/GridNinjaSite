@@ -14,6 +14,21 @@ type ReadySelection = Extract<AssessmentSelection, { status: "ready" }>
 const IMPORT_DEADLINE_MS = 8_000
 type JourneyTarget = "facility-construction" | "workload-story" | "hypothetical-minimum"
 
+/** Preserve a dirty preview and an active inspection. Opening a disclosure
+ * is local UI state and must not create a new selection history entry. */
+export function CompareScenariosLink() {
+  return <a href="#scenario-controls" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4" onClick={event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    const controls = document.querySelector<HTMLDetailsElement>("[data-assessment-controls]")
+    const picker = controls?.querySelector<HTMLSelectElement>("#assessment-scenario")
+    if (!controls || !picker) return
+    event.preventDefault()
+    controls.open = true
+    picker.focus({ preventScroll: true })
+    controls.scrollIntoView({ block: "start", behavior: "instant" })
+  }}>Compare scenarios <span aria-hidden="true">↓</span></a>
+}
+
 function handoffPosterRecoveryFocus(action: HTMLElement) {
   if (document.activeElement instanceof Element && document.activeElement.closest("[data-assessment-preview-focus]")) action.focus({ preventScroll: true })
 }
