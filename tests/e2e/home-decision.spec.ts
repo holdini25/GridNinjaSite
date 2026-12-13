@@ -185,6 +185,7 @@ test("the iPhone opening keeps every decision clear of Safari's expanded bars", 
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         targets: controls.map(el => el.getBoundingClientRect().height),
         bottom: document.querySelector(".gn-case-answer")!.getBoundingClientRect().bottom,
+        axis: document.querySelector(".gn-scale-axis")?.getBoundingClientRect().bottom,
       }
     })
     expect(layout.scroll).toBe(0)
@@ -193,5 +194,10 @@ test("the iPhone opening keeps every decision clear of Safari's expanded bars", 
     expect(layout.targets).toHaveLength(5)
     expect(Math.min(...layout.targets)).toBeGreaterThanOrEqual(44)
     expect(layout.bottom, scenario).toBeLessThanOrEqual(712)
+    if (scenario === "d") expect(layout.axis).toBeUndefined()
+    else expect(layout.axis, scenario).toBeLessThanOrEqual(712)
   }
+  await page.goto("/demo")
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator("[data-decision-question]")).toBeInViewport({ ratio: 1 })
 })

@@ -75,6 +75,19 @@
   .gn-case-basis { gap: 0; display: block; }
   .gn-home .gn-case-limit { margin-top: 6px; }
 }
+/* Keep the complete readout and axis together above the iPhone toolbar.
+   The outcome leads the explanation without taking an extra line. */
+@media (max-width: 639px) {
+  .gn-decision-band { padding-top: 12px; }
+  .gn-case-bar { gap: 8px; }
+  .gn-home-decision { margin-top: 12px; }
+  .gn-case-reading { gap: 12px; }
+  .gn-home-decision[data-scenario="a"] dl { grid-template-columns: .89fr 1.15fr 1.33fr; }
+  .gn-case-answer { line-height: 1.35; text-wrap: balance; }
+  .gn-home .gn-case-answer :is(p,h3) { display: inline; }
+  .gn-home .gn-case-answer p { font-size: .8125rem; letter-spacing: .025em; margin-right: .5rem; }
+  .gn-home-decision .gn-scale { margin-top: 15px; }
+}
 @media (max-width: 374px) {
   .gn-case-controls { gap: 8px; }
   .gn-home-decision[data-scenario="d"] dd { font-size: 1.125rem; }

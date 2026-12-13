@@ -26,13 +26,13 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const initialTopic = resolveFacilityTopic(search)
   const interactive = search.interactive === "1" || search.activate === "1"
   const activateInitially = search.activate === "1"
-  return <div className="space-y-6 pb-16 sm:space-y-8">
+  return <div className="space-y-4 pb-16 sm:space-y-8">
     <SeoPageJsonLd path="/demo" />
-    <SectionShell className="pt-6 sm:pt-8" deferRendering={false} containerClassName="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <SectionShell className="pt-5 sm:pt-8" deferRendering={false} containerClassName="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 sm:gap-y-3">
       <div className="max-w-3xl">
         <p className="gn-eyebrow">Proof before autonomy</p>
-        <h1 className="mt-3 text-balance text-[1.85rem] leading-tight font-medium tracking-tight sm:text-4xl">Inspect a capacity decision.</h1>
-        <p className="mt-3 text-base leading-6 text-muted-foreground">Compare a synthetic request with the modeled limit and see what still needs review.</p>
+        <h1 className="mt-2 text-balance text-[1.85rem] leading-tight font-medium tracking-tight sm:mt-3 sm:text-4xl">Inspect a capacity decision.</h1>
+        <p className="mt-3 text-base leading-6 text-muted-foreground max-sm:sr-only">Compare a synthetic request with the modeled limit and see what still needs review.</p>
       </div>
       {selection.status === "ready" && <CompareScenariosLink />}
     </SectionShell>

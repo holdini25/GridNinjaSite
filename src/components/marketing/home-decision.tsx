@@ -60,7 +60,7 @@ export function HomeDecision() {
             <div><dt>{item.deltaLabel}</dt><dd>{item.delta}</dd></div>
           </dl>
           <div className="gn-case-answer">
-            <p>Model screen · <strong>{item.screeningOutcome}</strong></p>
+            <p><span className="max-sm:sr-only">Model screen · </span><strong>{item.screeningOutcome}</strong></p>
             <h3>{result}</h3>
           </div>
         </div>
