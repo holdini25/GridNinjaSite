@@ -8,6 +8,7 @@ import { FacilityHero } from "@/components/marketing/facility-hero"
 import { CivicComposition } from "@/components/marketing/civic-composition"
 import { AuthorityComposition } from "@/components/marketing/authority-composition"
 import { EditorialThumbnail } from "@/components/marketing/editorial-thumbnail"
+import { NearbyArtwork } from "@/components/marketing/nearby-artwork"
 import { ResearchNotes } from "@/components/research/research-notes"
 import { SeoPageJsonLd } from "@/components/seo/json-ld"
 import { assessmentFixtures } from "@/content/assessments/fixtures"
@@ -48,7 +49,7 @@ export default async function HomePage() {
         <div className="gn-home-container">
           <div className="gn-home-section-heading"><div><p className="gn-home-eyebrow">Start with your decision</p><h2 id="fit-heading">What are you ready to commit?</h2></div><p>One clear question. The right evidence. An accountable decision owner.</p></div>
           <div className="gn-home-buyer-grid">{cinematicHome.buyers.map(buyer => <article className="gn-home-buyer" key={buyer.href}>
-            <EditorialThumbnail slot={buyer.topic} release={editorial} />
+            <EditorialThumbnail slot={buyer.topic} release={editorial} frame={NearbyArtwork} />
             <div className="gn-home-buyer-copy"><p className="gn-home-card-label">{buyer.audience}</p><h3>{buyer.title}</h3><p>{buyer.body}</p><Link href={buyer.href} prefetch={false} className="gn-home-text-link">Explore the decision <span aria-hidden="true">→</span></Link></div>
           </article>)}</div>
           <p className="gn-home-fit-note">Considering cooling investment or <Link href="/solutions/bridge-power" prefetch={false}>bridge power and on-site generation</Link>? Feasibility and economics require a separate assessment scope.</p>

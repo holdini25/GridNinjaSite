@@ -56,6 +56,20 @@ test("the initial screen and all four brief destinations work without JavaScript
   try {
     await page.goto("/")
     await checkCase(page, "b", 7, "REPAIR")
+    const illustrations = page.locator("#solutions .gn-editorial-thumbnail img")
+    await expect(illustrations).toHaveCount(2)
+    for (const image of await illustrations.all()) {
+      await image.scrollIntoViewIfNeeded()
+      // Firefox does not settle page-side promises with scripting disabled.
+      // Check that real pixels can be drawn from the loaded, visible source.
+      await expect(image).toBeVisible()
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => {
+        if (!img.complete || !img.naturalWidth || !img.naturalHeight) return false
+        const context = document.createElement("canvas").getContext("2d")!
+        context.drawImage(img, 0, 0, 1, 1)
+        return context.getImageData(0, 0, 1, 1).data[3] > 0
+      })).toBe(true)
+    }
     const examples = page.getByRole("navigation", { name: "Read another synthetic example" })
     for (const id of ["a", "b", "c", "d"]) {
       await expect(examples.getByRole("link", { name: new RegExp("Example " + id.toUpperCase()) })).toHaveAttribute("href", new RegExp("scenario=" + id))
@@ -126,4 +140,26 @@ test("changing the request after Back uses the conditions from that history entr
   await checkCase(page, "c", 7, "REJECT")
   await page.goForward()
   await checkCase(page, "a", 5, "ALLOW")
+})
+
+test("the two buyer illustrations load as their cards approach, with space reserved", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const requests: string[] = []
+  page.on("request", request => {
+    const asset = new URL(request.url()).pathname.split("/").at(-1) ?? ""
+    if (/^(ai-workload|colocation-hall)-\d+\.webp$/.test(asset)) requests.push(asset)
+  })
+  await page.goto("/")
+  await page.getByRole("radio", { name: "6.5 MW" }).check()
+  await expect(page.locator(".gn-case-answer")).toContainText("REJECT")
+  expect(requests).toEqual([])
+  for (const name of ["ai-cloud", "colocation"]) {
+    const slot = page.locator(`#solutions [data-artwork-slot="${name}"]`)
+    const size = await slot.evaluate(node => node.clientHeight)
+    await slot.scrollIntoViewIfNeeded()
+    await slot.locator("img").evaluate((img: HTMLImageElement) => img.decode())
+    expect(await slot.evaluate(node => node.clientHeight)).toBe(size)
+  }
+  expect(requests).toHaveLength(2)
 })
