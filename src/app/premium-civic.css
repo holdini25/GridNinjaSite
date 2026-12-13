@@ -58,6 +58,7 @@
 
 .gn-reading-room {
   --foreground: var(--gn-paper-ink); --muted-foreground: var(--gn-paper-secondary);
+  --gn-interaction-amber: var(--gn-paper-ink);
   --primary: var(--gn-paper-orange); --divider: #b8bbb8; --border: var(--divider); --surface-2: #dadbd6;
   background: var(--gn-paper); color: var(--foreground);
 }
